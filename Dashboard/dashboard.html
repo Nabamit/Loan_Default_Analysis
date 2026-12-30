@@ -4,82 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loan Default Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23257de0'/><path d='M4 12V8h2v4zm3 0V5h2v7zm3 0V3h2v9z' fill='white'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231f3d52'/><path d='M4 12V8h2v4zm3 0V5h2v7zm3 0V3h2v9z' fill='white'/></svg>">
 <style>
 /* ---------- Colours ---------- */
 :root {
   color-scheme: light;
-  --blue: #257de0;
-  --blue-dark: #0f4a96;
-  --blue-soft: #e6f0fc;
-  --orange: #f47230;
-  --ink: #191919;
-  --ink-2: #5c5c5c;
-  --line: #e2e5ea;
-  --page: #f2f4f7;
-  --card: #ffffff;
+  --navy: #1f3d52;          /* main colour: side menu, bars, buttons */
+  --navy-dark: #17303f;
+  --navy-soft: #e8eef1;
+  --gold: #ba8538;          /* second colour in charts with two bars */
+  --gold-dark: #9a6a24;     /* page that is open now */
+  --teal: #14776b;          /* small highlights */
+  --teal-soft: #e3f1ee;
+  --ink: #1d2b36;
+  --ink-2: #5d6870;
+  --line: #e6e2d8;
+  --page: #f8f6f0;
+  --card: #fffefb;
+  --serif: Georgia, "Times New Roman", serif;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--page); color: var(--ink);
   font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  height: 100vh; display: flex; overflow: hidden;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 1px; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+svg.icon { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar ---------- */
-header {
-  display: flex; align-items: center; gap: 24px; padding: 0 16px;
-  background: var(--blue-dark); color: #fff; min-height: 48px; flex-wrap: wrap;
-}
-header h1 { font-size: 17px; margin: 0; font-weight: 600; }
-nav { display: flex; gap: 2px; align-self: stretch; }
-nav button {
-  background: none; border: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent;
-  color: #dbe8f9; padding: 0 14px; min-height: 42px; font-weight: 600;
-}
-nav button:hover { color: #fff; background: rgba(255,255,255,.08); }
-nav button[aria-selected="true"] { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,.14); }
-nav button:focus-visible { outline-color: #fff; outline-offset: -3px; }
-header .author { margin-left: auto; color: #dbe8f9; font-size: 12px; }
-
-/* ---------- Layout ---------- */
-.body { flex: 1; min-height: 0; display: flex; }
+/* ---------- Side menu ---------- */
 aside {
-  width: 264px; flex: none; background: var(--card); border-right: 1px solid var(--line);
-  padding: 10px 12px; overflow-y: auto;
+  width: 204px; flex: none; background: var(--navy); color: #dfe8ed; padding: 18px 10px 12px;
+  display: flex; flex-direction: column; overflow-y: auto;
 }
-main { flex: 1; min-width: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 0 8px 18px; color: #fff; }
+.brand svg.icon { width: 26px; height: 26px; color: #e3b778; }
+.brand h1 { font: 400 19px/1.1 var(--serif); margin: 0; }
+.brand span { display: block; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: #b9c9d2; margin-top: 3px; }
+nav { display: flex; flex-direction: column; gap: 4px; }
+nav button, .links a {
+  display: flex; align-items: center; gap: 11px; border: 0; background: none; border-radius: 6px;
+  color: #dfe8ed; padding: 0 11px; min-height: 38px; text-align: left; text-decoration: none; font-size: 13.5px;
+}
+nav button:hover, .links a:hover { background: rgba(255,255,255,.09); color: #fff; }
+nav button[aria-selected="true"] { background: var(--gold-dark); color: #fff; font-weight: 600; }
+nav button:focus-visible, .links a:focus-visible { outline-color: #fff; }
+.links { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); }
+.links p { margin: 8px 11px 0; font-size: 12px; color: #b9c9d2; }
+
+/* ---------- Page ---------- */
+main { flex: 1; min-width: 0; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.head { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.head h2 { font: 400 25px/1.15 var(--serif); margin: 0; }
+.head p { margin: 2px 0 0; color: var(--ink-2); }
+.tools { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.segment { display: flex; background: #efece3; border-radius: 7px; padding: 3px; }
+.segment .chip { border: 0; background: none; color: var(--ink-2); border-radius: 5px; padding: 0 11px; min-height: 28px; font-size: 12.5px; }
+.segment .chip:hover { color: var(--ink); }
+.segment .chip[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(29,43,54,.18); }
+.clear { border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 7px; padding: 0 14px; min-height: 34px; font-weight: 600; }
+.clear:hover { background: var(--navy-dark); }
+.clear:disabled { background: var(--card); border-color: var(--line); color: #6d767c; cursor: default; }
+#filterToggle { display: none; }
 
 /* ---------- Slicers ---------- */
-.slicer { margin: 0 0 7px; border: 0; padding: 0; }
-.slicer legend { font-weight: 600; font-size: 12px; padding: 0; margin-bottom: 3px; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.chip {
-  border: 1px solid #cfd5dd; background: #fff; border-radius: 4px; padding: 2px 6px; font-size: 11.5px; min-height: 24px;
+#slicers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.slicer { position: relative; min-width: 0; }
+.drop {
+  width: 100%; display: grid; grid-template-columns: 1fr 12px; align-items: center; text-align: left; column-gap: 6px;
+  border: 1px solid var(--line); background: var(--card); border-radius: 7px; padding: 4px 10px; min-height: 40px;
 }
-.chip:hover { border-color: var(--blue); }
-.chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
-.clear {
-  width: 100%; border: 1px solid var(--blue-dark); background: #fff; color: var(--blue-dark);
-  border-radius: 4px; padding: 5px; font-weight: 600; margin-bottom: 10px;
+.drop:hover, .drop[aria-expanded="true"] { border-color: var(--navy); }
+.drop span { color: var(--ink-2); font-size: 11.5px; }
+.drop b { grid-column: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drop i { grid-column: 2; grid-row: 1 / span 2; width: 7px; height: 7px; border: solid var(--ink-2); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.slicer.on .drop { border-color: var(--teal); background: var(--teal-soft); }
+.slicer.on .drop b { color: var(--teal); }
+.menu {
+  position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 100%; background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px; box-shadow: 0 8px 22px rgba(29,43,54,.16);
 }
-.clear:hover { background: var(--blue-soft); }
-.clear:disabled { border-color: #cfd5dd; color: #777; cursor: default; background: #fff; }
-#filterToggle { display: none; }
+.menu[hidden] { display: none; }
+.slicer:last-child .menu { left: auto; right: 0; }
+.menu .chip { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; background: none; border-radius: 5px; padding: 0 9px; min-height: 32px; white-space: nowrap; }
+.menu .chip:hover { background: #f1eee5; }
+.menu .chip::before { content: ""; width: 13px; height: 13px; border: 1.5px solid #97a1a7; border-radius: 3px; flex: none; }
+.menu .chip[aria-pressed="true"] { font-weight: 600; }
+.menu .chip[aria-pressed="true"]::before { background: var(--teal); border-color: var(--teal); box-shadow: inset 0 0 0 2px var(--card); }
 
 /* ---------- Number cards ---------- */
 .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
-.kpi .label { color: var(--ink-2); font-size: 12px; }
-.kpi .value { font-size: 23px; font-weight: 600; line-height: 1.2; }
+.kpi, .card { background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+.kpi { padding: 9px 12px; position: relative; }
+.kpi .label { color: var(--ink-2); font-size: 11.5px; padding-right: 18px; }
+.kpi .value { font-size: 23px; font-weight: 700; line-height: 1.25; color: var(--navy); }
 .kpi .note { color: var(--ink-2); font-size: 11.5px; }
+.kpi.main .value { color: var(--teal); }
+.kpi svg.icon { position: absolute; top: 9px; right: 10px; color: var(--teal); }
 
 /* ---------- Active filters ---------- */
 .active { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--ink-2); font-size: 12px; min-height: 22px; }
-.active button { border: 0; background: var(--blue-soft); color: var(--blue-dark); border-radius: 4px; padding: 2px 8px; font-size: 12px; }
-.active button:hover { background: #cce3fd; }
+.active button { border: 0; background: var(--teal-soft); color: var(--teal); border-radius: 5px; padding: 2px 9px; font-weight: 600; }
+.active button:hover { background: #cfe7e2; }
 
 /* ---------- Charts ---------- */
 .grid { flex: 1; min-height: 0; display: grid; gap: 10px; }
@@ -87,63 +114,76 @@ main { flex: 1; min-width: 0; padding: 10px 12px; display: flex; flex-direction:
 #page-overview { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
 #page-groups { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; }
 #page-flags { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; }
-#page-policy { grid-template-columns: 280px 1fr; grid-template-rows: 1fr auto; }
+#page-policy { grid-template-columns: 270px 1fr; grid-template-rows: 1fr auto; }
 #page-policy .rule { grid-row: span 2; }
-.span2 { grid-column: span 2; }
-.card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
-  display: flex; flex-direction: column; min-width: 0; min-height: 0;
-}
-.card h2 { font-size: 13.5px; margin: 0; font-weight: 600; }
-.card p { margin: 1px 0 4px; color: var(--ink-2); font-size: 12px; }
+.card { padding: 10px 13px; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.card h3 { font-size: 13.5px; margin: 0 0 4px; font-weight: 650; }
+.card p { margin: 0 0 4px; color: var(--ink-2); font-size: 12px; }
 .plot { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .plot svg { position: absolute; inset: 0; display: block; }
 .plot text { font-size: 12px; fill: var(--ink-2); }
 .plot text.val { fill: var(--ink); font-weight: 600; }
 .bar { cursor: pointer; }
-.bar:hover .mark { filter: brightness(.88); }
-.bar.dim .mark { opacity: .35; }
+.bar:hover .mark { filter: brightness(1.18); }
+.bar.dim .mark { opacity: .3; }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 2px; flex-wrap: wrap; }
-.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
 /* ---------- Tables ---------- */
 .scroll { overflow: auto; flex: 1; min-height: 0; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; font-size: 12px; background: #f4f1e9; }
 th:first-child, td:first-child { text-align: left; }
-tr.picked td { background: var(--blue-soft); font-weight: 600; }
+tr.picked td { background: var(--teal-soft); font-weight: 600; }
+tr.total td { font-weight: 700; }
+.meter { display: inline-block; width: 64px; height: 5px; border-radius: 3px; background: #e9e5da; margin-left: 9px; vertical-align: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
 
 /* ---------- Policy controls ---------- */
 .check { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
-.check input { width: 16px; height: 16px; accent-color: var(--blue); }
-.control-title { font-weight: 600; margin: 8px 0 4px; font-size: 12.5px; }
+.check input { width: 16px; height: 16px; accent-color: var(--teal); }
+.control-title { font-weight: 600; margin: 8px 0 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips .chip { border: 1px solid #d5d0c3; background: var(--card); border-radius: 6px; padding: 3px 10px; min-height: 28px; }
+.chips .chip:hover { border-color: var(--navy); }
+.chips .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 
 /* ---------- Tooltip ---------- */
 #tip {
-  position: fixed; z-index: 10; pointer-events: none; background: #191919; color: #fff; padding: 7px 10px;
-  border-radius: 5px; font-size: 12px; max-width: 260px; opacity: 0; transition: opacity .1s;
+  position: fixed; z-index: 10; pointer-events: none; background: var(--navy-dark); color: #fff; padding: 7px 10px;
+  border-radius: 6px; font-size: 12px; max-width: 260px; opacity: 0; transition: opacity .1s;
 }
 #tip b { display: block; margin-bottom: 2px; }
 #loading { padding: 40px; text-align: center; font-size: 15px; }
 
-/* ---------- Small laptops and phones ---------- */
-@media (max-height: 640px) and (min-width: 1000px) {
-  .grid { min-height: 440px; flex: none; height: 440px; }
+/* ---------- Small laptops, tablets and phones ---------- */
+@media (max-height: 660px) and (min-width: 1000px) {
+  .grid { flex: none; height: 440px; }
+}
+@media (min-width: 1000px) and (max-width: 1240px) {
+  aside { width: 172px; }
+  #slicers { grid-template-columns: repeat(4, 1fr); }
+  .slicer:nth-child(4) .menu { left: auto; right: 0; }
+  .grid { flex: none; height: 460px; }
 }
 @media (max-width: 999px) {
   body { height: auto; overflow: visible; display: block; }
-  header { padding: 8px 12px 0; gap: 4px 16px; }
-  header .author { display: none; }
-  nav { width: 100%; overflow-x: auto; }
-  nav button { padding: 0 11px; min-height: 44px; white-space: nowrap; }
-  .body { display: block; }
-  aside { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  #filterToggle { display: block; width: 100%; min-height: 40px; border: 1px solid #cfd5dd; background: #fff; border-radius: 4px; font-weight: 600; }
-  #slicerBox { display: none; padding-top: 10px; }
-  aside.open #slicerBox { display: block; }
-  .chip { min-height: 34px; padding: 4px 11px; font-size: 13px; }
-  main { overflow: visible; }
+  aside { width: auto; padding: 12px 12px 8px; }
+  .brand { padding: 0 4px 10px; }
+  nav { flex-direction: row; overflow-x: auto; }
+  nav button { min-height: 44px; white-space: nowrap; }
+  .links { display: none; }
+  main { overflow: visible; padding: 14px 12px; }
+  .tools { margin-left: 0; width: 100%; }
+  .clear { min-height: 40px; }
+  #filterToggle { display: block; min-height: 42px; border: 1px solid var(--navy); color: var(--navy); background: var(--card); border-radius: 7px; font-weight: 600; }
+  #slicers { display: none; grid-template-columns: 1fr 1fr; }
+  #slicers.open { display: grid; }
+  .drop { min-height: 46px; }
+  .menu .chip { min-height: 40px; }
+  .slicer:nth-child(even) .menu { left: auto; right: 0; }
+  .slicer:last-child .menu { left: 0; right: auto; }
   .kpis { grid-template-columns: repeat(3, 1fr); }
   #page-overview, #page-groups, #page-flags { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   #page-policy { grid-template-columns: 1fr; grid-template-rows: none; }
@@ -153,70 +193,77 @@ tr.picked td { background: var(--blue-soft); font-weight: 600; }
 @media (max-width: 640px) {
   .kpis { grid-template-columns: 1fr 1fr; }
   #page-overview, #page-groups, #page-flags { grid-template-columns: 1fr; }
-  .span2 { grid-column: auto; }
+  .segment { width: 100%; }
+  .segment .chip { flex: auto; padding: 0 5px; min-height: 40px; font-size: 12px; }
+  .clear { width: 100%; }
 }
 </style>
 </head>
 <body>
-<header>
-  <h1>Loan Default Dashboard</h1>
-  <nav role="tablist" aria-label="Pages">
-    <button role="tab" data-page="overview" aria-selected="true">Overview</button>
-    <button role="tab" data-page="groups" aria-selected="false">Borrower groups</button>
-    <button role="tab" data-page="flags" aria-selected="false">Risk flags</button>
-    <button role="tab" data-page="policy" aria-selected="false">Policy test</button>
+<aside>
+  <div class="brand"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8l8-5 8 5M4 8v8M8 8v8M12 8v8M16 8v8M2 17h16"/></svg><div><h1>Loan Default</h1><span>Risk dashboard</span></div></div>
+  <nav role="tablist" aria-label="Pages" aria-orientation="vertical">
+    <button role="tab" data-page="overview" aria-selected="true"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v7H3zM11 3h6v4h-6zM11 10h6v7h-6zM3 13h6v4H3z"/></svg>Overview</button>
+    <button role="tab" data-page="groups" aria-selected="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="7" r="3"/><path d="M1.5 17c0-3 2.500-5 5.500-5s5.500 2 5.500 5M13 4.500a3 3 0 0 1 0 5.500M15 12.500c2 .6 3.500 2.300 3.500 4.500"/></svg>Borrower groups</button>
+    <button role="tab" data-page="flags" aria-selected="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 18V3h11l-2.500 4L15 11H4"/></svg>Risk flags</button>
+    <button role="tab" data-page="policy" aria-selected="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h7M14 15h3"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="12" cy="15" r="2"/></svg>Policy test</button>
   </nav>
-  <span class="author">Nabamit Dutta</span>
-</header>
+  <div class="links">
+    <a href="https://github.com/Nabamit/Loan_Default_Analysis/blob/main/Report/credit_policy_recommendation.pdf" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v4h4M8 11h5M8 14h5"/></svg>Credit policy</a>
+    <a href="https://github.com/Nabamit/Loan_Default_Analysis" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h6l2 2h8v9H2z"/></svg>Project files</a>
+    <p>Nabamit Dutta</p>
+  </div>
+</aside>
 
-<div class="body">
-  <aside id="side">
-    <button id="filterToggle" aria-expanded="false">Show filters</button>
-    <div id="slicerBox">
+<main>
+  <div class="head">
+    <div><h2 id="pageTitle"></h2><p id="pageText"></p></div>
+    <div class="tools">
+      <div class="segment" id="measureBox" role="group" aria-label="Show"></div>
       <button class="clear" id="clear">Clear all filters</button>
-      <div id="slicers"></div>
     </div>
-  </aside>
-
-  <main>
-    <div id="loading">Loading 255,347 loans. This can take a few seconds.</div>
-    <div class="kpis" id="kpis"></div>
-    <div class="active" id="active" aria-live="polite"></div>
+  </div>
+  <button id="filterToggle" aria-expanded="false" aria-controls="slicers">Show filters</button>
+  <div id="slicers"></div>
+  <div id="loading">Loading 255,347 loans. This can take a few seconds.</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="active" id="active" aria-live="polite"></div>
 
     <section class="grid" id="page-overview">
-      <div class="card"><h2 data-title="Age"></h2><div class="plot" data-column="AgeBand"></div></div>
-      <div class="card"><h2 data-title="Interest rate"></h2><div class="plot" data-column="RateBand"></div></div>
-      <div class="card"><h2 data-title="Income group"></h2><div class="plot" data-column="IncomeQuartile"></div></div>
-      <div class="card"><h2 data-title="Time in work"></h2><div class="plot" data-column="TenureBand"></div></div>
-      <div class="card span2"><h2 data-title="Age and interest rate together"></h2><div class="plot" id="heat"></div></div>
+      <div class="card"><h3>Where the defaults come from</h3><div class="plot" id="donut"></div></div>
+      <div class="card"><h3 data-title="Age"></h3><div class="plot" data-column="AgeBand"></div></div>
+      <div class="card"><h3 data-title="Interest rate"></h3><div class="plot" data-column="RateBand"></div></div>
+      <div class="card"><h3 data-title="Income group"></h3><div class="plot" data-column="IncomeQuartile"></div></div>
+      <div class="card"><h3 data-title="Time in work"></h3><div class="plot" data-column="TenureBand"></div></div>
+      <div class="card"><h3 data-title="Age and interest rate together"></h3><div class="plot" id="heat"></div></div>
     </section>
 
     <section class="grid" id="page-groups" hidden>
-      <div class="card"><h2 data-title="Employment"></h2><div class="plot" data-column="EmploymentType" data-flat></div></div>
-      <div class="card"><h2 data-title="Credit score"></h2><div class="plot" data-column="ScoreBand" data-flat></div></div>
-      <div class="card"><h2 data-title="Education"></h2><div class="plot" data-column="Education" data-flat></div></div>
-      <div class="card"><h2 data-title="Loan purpose"></h2><div class="plot" data-column="LoanPurpose" data-flat></div></div>
-      <div class="card"><h2 data-title="Marital status"></h2><div class="plot" data-column="MaritalStatus" data-flat></div></div>
-      <div class="card"><h2 data-title="Co-signer"></h2><div class="plot" data-column="HasCoSigner" data-flat></div></div>
-      <div class="card"><h2 data-title="Dependents"></h2><div class="plot" data-column="HasDependents" data-flat></div></div>
-      <div class="card"><h2 data-title="Mortgage"></h2><div class="plot" data-column="HasMortgage" data-flat></div></div>
+      <div class="card"><h3 data-title="Employment"></h3><div class="plot" data-column="EmploymentType" data-flat></div></div>
+      <div class="card"><h3 data-title="Credit score"></h3><div class="plot" data-column="ScoreBand" data-flat></div></div>
+      <div class="card"><h3 data-title="Education"></h3><div class="plot" data-column="Education" data-flat></div></div>
+      <div class="card"><h3 data-title="Loan purpose"></h3><div class="plot" data-column="LoanPurpose" data-flat></div></div>
+      <div class="card"><h3 data-title="Marital status"></h3><div class="plot" data-column="MaritalStatus" data-flat></div></div>
+      <div class="card"><h3 data-title="Co-signer"></h3><div class="plot" data-column="HasCoSigner" data-flat></div></div>
+      <div class="card"><h3 data-title="Dependents"></h3><div class="plot" data-column="HasDependents" data-flat></div></div>
+      <div class="card"><h3 data-title="Mortgage"></h3><div class="plot" data-column="HasMortgage" data-flat></div></div>
     </section>
 
     <section class="grid" id="page-flags" hidden>
-      <div class="card"><h2 data-title="Number of risk flags"></h2><div class="plot" data-column="RiskFlags"></div></div>
-      <div class="card"><h2>Share of loans and share of defaults in each risk tier</h2>
-        <div class="legend"><span><i style="background:var(--blue)"></i>Share of loans</span><span><i style="background:var(--orange)"></i>Share of defaults</span></div>
+      <div class="card"><h3 data-title="Number of risk flags"></h3><div class="plot" data-column="RiskFlags"></div></div>
+      <div class="card"><h3>Share of loans and share of defaults in each risk tier</h3>
+        <div class="legend"><span><i style="background:var(--navy)"></i>Share of loans</span><span><i style="background:var(--gold)"></i>Share of defaults</span></div>
         <div class="plot" id="tiers"></div></div>
-      <div class="card"><h2>Default rate with and without each flag</h2>
-        <div class="legend"><span><i style="background:var(--orange)"></i>With the flag</span><span><i style="background:var(--blue)"></i>Without the flag</span></div>
+      <div class="card"><h3>Default rate with and without each flag</h3>
+        <div class="legend"><span><i style="background:var(--gold)"></i>With the flag</span><span><i style="background:var(--navy)"></i>Without the flag</span></div>
         <div class="plot" id="single"></div></div>
-      <div class="card"><h2>Risk tiers in numbers</h2><p>Low: 0-1 flags. Medium: 2 flags. High: 3-5 flags.</p>
+      <div class="card"><h3>Risk tiers in numbers</h3><p>Low: 0-1 flags. Medium: 2 flags. High: 3-5 flags.</p>
         <div class="scroll" id="tierTable"></div></div>
     </section>
 
     <section class="grid" id="page-policy" hidden>
       <div class="card rule">
-        <h2>Build a rule</h2>
+        <h3>Build a rule</h3>
         <p>Choose the flags. Then choose how many flags a loan may have.</p>
         <div class="scroll">
           <div class="control-title">Flags to count</div>
@@ -226,13 +273,12 @@ tr.picked td { background: var(--blue-soft); font-weight: 600; }
           <p style="margin-top:10px">Age is protected by law in many countries. Turn it off to test the rule without age.</p>
         </div>
       </div>
-      <div class="card"><h2>Defaults avoided and good loans stopped, for every limit</h2>
-        <div class="legend"><span><i style="background:var(--blue)"></i>Defaults avoided</span><span><i style="background:var(--orange)"></i>Good loans stopped</span></div>
+      <div class="card"><h3>Defaults avoided and good loans stopped, for every limit</h3>
+        <div class="legend"><span><i style="background:var(--navy)"></i>Defaults avoided</span><span><i style="background:var(--gold)"></i>Good loans stopped</span></div>
         <div class="plot" id="policyChart"></div></div>
-      <div class="card"><h2>All limits in numbers</h2><div class="scroll" id="policyTable"></div></div>
+      <div class="card"><h3>All limits in numbers</h3><div class="scroll" id="policyTable"></div></div>
     </section>
-  </main>
-</div>
+</main>
 <div id="tip" role="status"></div>
 
 <script src="dashboard_data.js"></script>
@@ -295,8 +341,15 @@ const MEASURES = {
   money: { name: "Money in defaulted loans", get: g => g.badMoney, format: shortNumber },
 };
 const TIERS = [
-  { name: "Low", codes: [0, 1] }, { name: "Medium", codes: [2] }, { name: "High", codes: [3, 4, 5] },
+  { name: "Low", codes: [0, 1], color: "#8fb0c0" }, { name: "Medium", codes: [2], color: "#1b8a7c" }, { name: "High", codes: [3, 4, 5], color: "#1f3d52" },
 ];
+
+const PAGES = {
+  overview: ["Overview", "How many loans end in default, and which risks matter most."],
+  groups: ["Borrower groups", "Compare job, education, family and loan purpose."],
+  flags: ["Risk flags", "One flag for each warning sign. More flags mean more defaults."],
+  policy: ["Policy test", "Build a rule and see what it would change."],
+};
 
 const state = { page: "overview", measure: "rate", filters: {}, ruleFlags: [true, true, true, true, true], limit: 2 };
 
@@ -485,7 +538,7 @@ function columnChart(box, column, groups, total) {
   const y = v => bottom - v / ticks[ticks.length - 1] * (bottom - top);
 
   for (const t of ticks) {
-    draw(svg, "line", { x1: left, x2: right, y1: y(t), y2: y(t), stroke: t ? "#e7e7e7" : "#c2c2c2" });
+    draw(svg, "line", { x1: left, x2: right, y1: y(t), y2: y(t), stroke: t ? "#ece8de" : "#c9c4b7" });
     draw(svg, "text", { x: left - 6, y: y(t) + 4, "text-anchor": "end" }, axisText(t) + (state.measure === "rate" ? "%" : ""));
   }
   const slot = (right - left) / groups.length;
@@ -499,7 +552,7 @@ function columnChart(box, column, groups, total) {
     const dim = chosen && chosen.size && !chosen.has(code);
     const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
     draw(node, "rect", { x: left + slot * code, y: top, width: slot, height: bottom - top, fill: "transparent" });
-    if (v > 0) draw(node, "path", { class: "mark", d: roundedTop(x, y(v), barWidth, bottom - y(v)), fill: "var(--blue)" });
+    if (v > 0) draw(node, "path", { class: "mark", d: roundedTop(x, y(v), barWidth, bottom - y(v)), fill: "var(--navy)" });
     const title = column === "RiskFlags" ? labels[column][code] + " risk flags" : NAMES[column] + ": " + labels[column][code];
     makeInteractive(node, title, groupLines(g), () => toggleFilter(column, [code]));
     labelsToDraw.push([x + barWidth / 2, y(v) - 5, values[code] === null ? "no loans" : measure.format(values[code])]);
@@ -507,10 +560,10 @@ function columnChart(box, column, groups, total) {
   });
 
   if (average !== null) {
-    draw(svg, "line", { x1: left, x2: right, y1: y(average), y2: y(average), stroke: "#5c5c5c", "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" });
+    draw(svg, "line", { x1: left, x2: right, y1: y(average), y2: y(average), stroke: "#14776b", "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" });
   }
   for (const [x, yText, text] of labelsToDraw) {
-    draw(svg, "text", { class: "val", x, y: yText, "text-anchor": "middle", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke", "pointer-events": "none" }, text);
+    draw(svg, "text", { class: "val", x, y: yText, "text-anchor": "middle", stroke: "#fffefb", "stroke-width": 3, "paint-order": "stroke", "pointer-events": "none" }, text);
   }
 }
 
@@ -534,21 +587,21 @@ function barChart(box, column, groups, total) {
     const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
     draw(node, "rect", { x: 0, y: slot * code, width, height: slot, fill: "transparent" });
     draw(node, "text", { x: left - 7, y: yTop + barHeight / 2 + 4, "text-anchor": "end" }, labels[column][code]);
-    if (v > 0) draw(node, "path", { class: "mark", d: roundedRight(left, yTop, Math.max(x(v) - left, 1), barHeight), fill: "var(--blue)" });
+    if (v > 0) draw(node, "path", { class: "mark", d: roundedRight(left, yTop, Math.max(x(v) - left, 1), barHeight), fill: "var(--navy)" });
     makeInteractive(node, NAMES[column] + ": " + labels[column][code], groupLines(g), () => toggleFilter(column, [code]));
     const inside = x(v) - left > 60;   // long bars have room for the number
     labelsToDraw.push([inside ? left + 8 : x(v) + 6, yTop + barHeight / 2 + 4, values[code] === null ? "no loans" : measure.format(values[code]), inside && !dim]);
   });
-  draw(svg, "line", { x1: left, x2: left, y1: 0, y2: slot * groups.length, stroke: "#c2c2c2" });
+  draw(svg, "line", { x1: left, x2: left, y1: 0, y2: slot * groups.length, stroke: "#c9c4b7" });
   if (average !== null) {
-    draw(svg, "line", { x1: x(average), x2: x(average), y1: 0, y2: slot * groups.length, stroke: "#5c5c5c", "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" });
+    draw(svg, "line", { x1: x(average), x2: x(average), y1: 0, y2: slot * groups.length, stroke: "#14776b", "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" });
   }
   for (const [xText, y, text, white] of labelsToDraw) {
     draw(svg, "text", { class: "val", x: xText, y, style: white ? "fill:#fff" : "", "pointer-events": "none" }, text);
   }
 }
 
-const HEAT_COLORS = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"];
+const HEAT_COLORS = ["#e2ebee", "#cddce2", "#b8cdd6", "#a3bec9", "#8eafbd", "#79a0b1", "#678fa1", "#577c8e", "#47697a", "#375666", "#274353", "#17303f"];
 function heatMap(box, cells) {
   const { svg, width, height } = startChart(box);
   const measure = MEASURES[state.measure];
@@ -565,8 +618,8 @@ function heatMap(box, cells) {
       const step = v === null || max === 0 ? 0 : Math.min(HEAT_COLORS.length - 1, Math.floor(v / max * (HEAT_COLORS.length - 0.01)));
       const dim = (ages && ages.size && !ages.has(a)) || (rates && rates.size && !rates.has(r));
       const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
-      draw(node, "rect", { class: "mark", x: left + w * r + 1, y: top + h * a + 1, width: w - 2, height: h - 2, rx: 3, fill: v === null ? "#efefef" : HEAT_COLORS[step] });
-      draw(node, "text", { x: left + w * r + w / 2, y: top + h * a + h / 2 + 5, "text-anchor": "middle", style: `font-weight:600;font-size:13px;fill:${step >= 7 && !dim ? "#fff" : "#191919"}` }, v === null ? "no loans" : measure.format(v));
+      draw(node, "rect", { class: "mark", x: left + w * r + 1, y: top + h * a + 1, width: w - 2, height: h - 2, rx: 3, fill: v === null ? "#efece3" : HEAT_COLORS[step] });
+      draw(node, "text", { x: left + w * r + w / 2, y: top + h * a + h / 2 + 5, "text-anchor": "middle", style: `font-weight:600;font-size:13px;fill:${step >= 7 && !dim ? "#fff" : "#1d2b36"}` }, v === null ? "no loans" : measure.format(v));
       const both = () => {
         const same = ages && rates && ages.size === 1 && rates.size === 1 && ages.has(a) && rates.has(r);
         state.filters.AgeBand = new Set(same ? [] : [a]);
@@ -597,7 +650,7 @@ function pairChart(box, items) {
   const ticks = niceTicks(max * 1.05);
   const y = v => bottom - v / ticks[ticks.length - 1] * (bottom - top);
   for (const t of ticks) {
-    draw(svg, "line", { x1: left, x2: right, y1: y(t), y2: y(t), stroke: t ? "#e7e7e7" : "#c2c2c2" });
+    draw(svg, "line", { x1: left, x2: right, y1: y(t), y2: y(t), stroke: t ? "#ece8de" : "#c9c4b7" });
     draw(svg, "text", { x: left - 6, y: y(t) + 4, "text-anchor": "end" }, axisText(t) + "%");
   }
   const slot = (right - left) / items.length;
@@ -605,14 +658,55 @@ function pairChart(box, items) {
   items.forEach((d, k) => {
     const center = left + slot * k + slot / 2;
     const node = draw(svg, "g", { class: "bar" + (d.dim ? " dim" : "") });
-    draw(node, "rect", { x: left + slot * k, y: top, width: slot, height: bottom - top, fill: d.picked ? "var(--blue-soft)" : "transparent" });
-    if (d.blue > 0) draw(node, "path", { class: "mark", d: roundedTop(center - barWidth - 1, y(d.blue), barWidth, bottom - y(d.blue)), fill: "var(--blue)" });
-    if (d.orange > 0) draw(node, "path", { class: "mark", d: roundedTop(center + 1, y(d.orange), barWidth, bottom - y(d.orange)), fill: "var(--orange)" });
+    draw(node, "rect", { x: left + slot * k, y: top, width: slot, height: bottom - top, fill: d.picked ? "var(--teal-soft)" : "transparent" });
+    if (d.blue > 0) draw(node, "path", { class: "mark", d: roundedTop(center - barWidth - 1, y(d.blue), barWidth, bottom - y(d.blue)), fill: "var(--navy)" });
+    if (d.orange > 0) draw(node, "path", { class: "mark", d: roundedTop(center + 1, y(d.orange), barWidth, bottom - y(d.orange)), fill: "var(--gold)" });
     addValueLabel(node, center - barWidth / 2 - 1, y(d.blue), d.blue, slot);
     addValueLabel(node, center + barWidth / 2 + 1, y(d.orange), d.orange, slot);
     draw(svg, "text", { x: center, y: bottom + 15, "text-anchor": "middle" }, d.name);
     makeInteractive(node, d.title, d.lines, d.click);
   });
+}
+
+// Ring chart: how the defaults (or loans, or money) are split between the three risk tiers
+function donutChart(box, tiers) {
+  const { svg, width, height } = startChart(box);
+  const measure = state.measure === "rate" ? MEASURES.defaults : MEASURES[state.measure];
+  const values = tiers.map(measure.get);
+  const total = values.reduce((sum, v) => sum + v, 0);
+  const listWidth = 145;
+  const outer = Math.max(30, Math.min(height / 2 - 4, (width - listWidth - 14) / 2, 105));
+  const inner = outer * 0.64;
+  const cx = outer + 2, cy = height / 2;
+  const chosen = state.filters.RiskFlags;
+  const point = (radius, share) => {
+    const angle = share * 2 * Math.PI - Math.PI / 2;
+    return (cx + radius * Math.cos(angle)) + "," + (cy + radius * Math.sin(angle));
+  };
+  let start = 0;
+  TIERS.forEach((tier, k) => {
+    const share = total ? values[k] / total : 0;
+    const end = start + Math.min(share, 0.9999);
+    const big = share > 0.5 ? 1 : 0;
+    const dim = chosen && chosen.size && !tier.codes.some(c => chosen.has(c));
+    const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
+    if (share > 0) {
+      const shape = `M${point(outer, start)}A${outer},${outer} 0 ${big} 1 ${point(outer, end)}L${point(inner, end)}A${inner},${inner} 0 ${big} 0 ${point(inner, start)}Z`;
+      draw(node, "path", { class: "mark", d: shape, fill: tier.color, stroke: "#fffefb", "stroke-width": 2 });
+    }
+    // The list on the right
+    const x = cx + outer + 18, y = cy + (k - 1) * 44;
+    draw(node, "rect", { x: x - 6, y: y - 20, width: Math.max(width - x + 6, 10), height: 40, fill: "transparent" });
+    draw(node, "rect", { class: "mark", x, y: y - 11, width: 10, height: 10, rx: 3, fill: tier.color });
+    draw(node, "text", { class: "val", x: x + 17, y: y - 2 }, tier.name + " risk");
+    draw(node, "text", { class: "val", x: width - 4, y: y - 2, "text-anchor": "end" }, (share * 100).toFixed(1) + "%");
+    draw(node, "text", { x: x + 17, y: y + 13 }, ["0-1 flags", "2 flags", "3-5 flags"][k]);
+    draw(node, "text", { x: width - 4, y: y + 13, "text-anchor": "end" }, measure.format(values[k]));
+    makeInteractive(node, tier.name + " risk (" + ["0-1 flags", "2 flags", "3-5 flags"][k] + ")", groupLines(tiers[k]), () => toggleFilter("RiskFlags", tier.codes));
+    start += share;
+  });
+  draw(svg, "text", { class: "val", x: cx, y: cy + 3, "text-anchor": "middle", style: "font-size:" + Math.min(19, inner / 2.6) + "px", "pointer-events": "none" }, measure.format(total));
+  if (inner > 34) draw(svg, "text", { x: cx, y: cy + 18, "text-anchor": "middle", "pointer-events": "none" }, state.measure === "money" ? "money" : state.measure === "loans" ? "loans" : "defaults");
 }
 
 function singleFlagChart(box, withFlag, withoutFlag) {
@@ -625,7 +719,7 @@ function singleFlagChart(box, withFlag, withoutFlag) {
   FLAGS.forEach((flag, k) => {
     const middle = slot * k + slot / 2;
     draw(svg, "text", { x: left - 8, y: middle + 4, "text-anchor": "end" }, flag.name);
-    [[withFlag[k], "var(--orange)", middle - barHeight - 1, "With: "], [withoutFlag[k], "var(--blue)", middle + 1, "Without: "]].forEach(([g, color, yTop, word]) => {
+    [[withFlag[k], "var(--gold)", middle - barHeight - 1, "With: "], [withoutFlag[k], "var(--navy)", middle + 1, "Without: "]].forEach(([g, color, yTop, word]) => {
       const v = rate(g);
       const node = draw(svg, "g", { class: "bar" });
       if (v > 0) draw(node, "path", { class: "mark", d: roundedRight(left, yTop, Math.max(x(v) - left, 1), barHeight), fill: color });
@@ -633,10 +727,10 @@ function singleFlagChart(box, withFlag, withoutFlag) {
       makeInteractive(node, word + flag.name, groupLines(g), null);
     });
   });
-  draw(svg, "line", { x1: left, x2: left, y1: 0, y2: height, stroke: "#c2c2c2" });
+  draw(svg, "line", { x1: left, x2: left, y1: 0, y2: height, stroke: "#c9c4b7" });
 }
 
-function makeTable(box, heads, rows, pickedRow) {
+function makeTable(box, heads, rows, pickedRow, meterColumn) {
   const table = document.createElement("table");
   const headRow = table.createTHead().insertRow();
   for (const h of heads) { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; headRow.appendChild(th); }
@@ -644,16 +738,37 @@ function makeTable(box, heads, rows, pickedRow) {
   rows.forEach((cells, k) => {
     const tr = body.insertRow();
     if (k === pickedRow) tr.className = "picked";
-    for (const c of cells) tr.insertCell().textContent = c;
+    if (cells[0] === "Total") tr.className = "total";
+    cells.forEach((text, n) => {
+      const cell = tr.insertCell();
+      cell.textContent = text;
+      if (n === meterColumn) {   // a small bar beside the percent
+        const meter = document.createElement("span"); meter.className = "meter";
+        const fill = document.createElement("i"); fill.style.width = (parseFloat(text) || 0) + "%";
+        meter.append(fill); cell.append(meter);
+      }
+    });
   });
   box.replaceChildren(table);
 }
 
 /* ==================== 8. Number cards ==================== */
 
+const ICONS = {
+  list: "M4 5h12M4 10h12M4 15h8",
+  warning: "M10 3l8 14H2zM10 8v4M10 14.500v.1",
+  percent: "M4 16L16 4M6 4a2 2 0 1 0 .1 0M14 12a2 2 0 1 0 .1 0",
+  money: "M2 5h16v10H2zM10 8a2 2 0 1 0 .1 0",
+  flag: "M4 18V3h11l-2.500 4L15 11H4",
+  check: "M3 10.500l4.500 4.500L17 5",
+  down: "M3 5l5 5 3-3 6 7M17 9v5h-5",
+  stop: "M10 2a8 8 0 1 0 .1 0M4.500 4.500l11 11",
+};
 function showCards(cards) {
-  byId("kpis").replaceChildren(...cards.map(([label, value, note]) => {
-    const card = document.createElement("div"); card.className = "kpi";
+  byId("kpis").replaceChildren(...cards.map(([label, value, note, icon]) => {
+    const card = document.createElement("div"); card.className = "kpi" + (/default rate/i.test(label) ? " main" : "");
+    const picture = draw(card, "svg", { class: "icon", viewBox: "0 0 20 20", "aria-hidden": "true" });
+    draw(picture, "path", { d: ICONS[icon] });
     for (const [cls, text] of [["label", label], ["value", value], ["note", note]]) {
       const d = document.createElement("div"); d.className = cls; d.textContent = text; card.appendChild(d);
     }
@@ -693,17 +808,17 @@ function render() {
     const now = rows.find(r => r.limit === state.limit) || rows[0];
     const oldRate = total.loans ? total.defaults / total.loans * 100 : 0;
     showCards([
-      ["Loans in this selection", fullNumber(total.loans), "before the rule"],
-      ["Default rate today", oldRate.toFixed(2) + "%", "before the rule"],
-      ["Loans approved", now.approvedShare.toFixed(2) + "%", fullNumber(now.approved.loans) + " loans"],
-      ["New default rate", now.rate === null ? "no loans" : now.rate.toFixed(2) + "%", now.rate === null ? "" : (oldRate - now.rate).toFixed(1) + " points lower"],
-      ["Defaults avoided", now.avoided.toFixed(2) + "%", fullNumber(total.defaults - now.approved.defaults) + " defaults"],
-      ["Good loans stopped", now.goodStopped.toFixed(2) + "%", fullNumber(total.loans - total.defaults - now.approved.loans + now.approved.defaults) + " loans"],
+      ["Loans in this selection", fullNumber(total.loans), "before the rule", "list"],
+      ["Default rate today", oldRate.toFixed(2) + "%", "before the rule", "percent"],
+      ["Loans approved", now.approvedShare.toFixed(2) + "%", fullNumber(now.approved.loans) + " loans", "check"],
+      ["New default rate", now.rate === null ? "no loans" : now.rate.toFixed(2) + "%", now.rate === null ? "" : (oldRate - now.rate).toFixed(1) + " points lower", "down"],
+      ["Defaults avoided", now.avoided.toFixed(2) + "%", fullNumber(total.defaults - now.approved.defaults) + " defaults", "warning"],
+      ["Good loans stopped", now.goodStopped.toFixed(2) + "%", fullNumber(total.loans - total.defaults - now.approved.loans + now.approved.defaults) + " loans", "stop"],
     ]);
     const flagWord = n => n + (n === 1 ? " flag" : " flags");
     makeTable(byId("policyTable"), ["Approve up to", "Loans approved", "Approved %", "New default rate", "Defaults avoided", "Good loans stopped"],
       rows.map(r => [flagWord(r.limit), fullNumber(r.approved.loans), r.approvedShare.toFixed(2) + "%", r.rate === null ? "no loans" : r.rate.toFixed(2) + "%", r.avoided.toFixed(2) + "%", r.goodStopped.toFixed(2) + "%"]),
-      rows.indexOf(now));
+      rows.indexOf(now), 4);
     pairChart(byId("policyChart"), rows.map(r => ({
       name: r.limit === 0 ? "0 flags" : "Up to " + r.limit, title: "Approve up to " + flagWord(r.limit), blue: r.avoided, orange: r.goodStopped, picked: r.limit === now.limit,
       lines: ["Defaults avoided: " + r.avoided.toFixed(2) + "%", "Good loans stopped: " + r.goodStopped.toFixed(2) + "%", "Loans approved: " + r.approvedShare.toFixed(2) + "%"],
@@ -716,12 +831,12 @@ function render() {
   const chosenFlags = state.filters.RiskFlags;
   const high = joinGroups([3, 4, 5].filter(c => !chosenFlags || !chosenFlags.size || chosenFlags.has(c)).map(c => flagGroups[c]));
   showCards([
-    ["Loans", fullNumber(total.loans), percent(total.loans, LOANS) + " of all loans"],
-    ["Defaults", fullNumber(total.defaults), "loans not paid back"],
-    ["Default rate", percent(total.defaults, total.loans), "all loans: 11.61%"],
-    ["Money lent", shortNumber(total.money), "no currency in the source"],
-    ["Money in defaulted loans", shortNumber(total.badMoney), percent(total.badMoney, total.money) + " of the money"],
-    ["High-risk loans", percent(high.loans, total.loans), fullNumber(high.loans) + " loans with 3+ flags"],
+    ["Loans", fullNumber(total.loans), percent(total.loans, LOANS) + " of all loans", "list"],
+    ["Defaults", fullNumber(total.defaults), "loans not paid back", "warning"],
+    ["Default rate", percent(total.defaults, total.loans), "all loans: 11.61%", "percent"],
+    ["Money lent", shortNumber(total.money), "no currency in the source", "money"],
+    ["Money in defaulted loans", shortNumber(total.badMoney), percent(total.badMoney, total.money) + " of the money", "money"],
+    ["High-risk loans", percent(high.loans, total.loans), fullNumber(high.loans) + " loans with 3+ flags", "flag"],
   ]);
 
   // Draw the charts after the cards, because the cards change the space that is left
@@ -730,13 +845,17 @@ function render() {
     const column = plot.dataset.column;
     (plot.dataset.flat === undefined ? columnChart : barChart)(plot, column, result.columns[column], total);
   });
-  if (state.page === "overview") heatMap(byId("heat"), result.heat);
+  if (state.page === "overview") {
+    heatMap(byId("heat"), result.heat);
+    donutChart(byId("donut"), TIERS.map(t => joinGroups(t.codes.map(c => flagGroups[c]))));
+    document.querySelector("#donut").previousElementSibling.textContent = state.measure === "loans" ? "Loans in each risk tier" : state.measure === "money" ? "Money in defaulted loans by risk tier" : "Where the defaults come from";
+  }
   if (state.page === "flags") {
     const tiers = TIERS.map(t => joinGroups(t.codes.map(c => flagGroups[c])));
     const all = joinGroups(tiers);
     makeTable(byId("tierTable"), ["Tier", "Loans", "Share of loans", "Defaults", "Share of defaults", "Default rate"],
       TIERS.map((t, k) => [t.name, fullNumber(tiers[k].loans), percent(tiers[k].loans, all.loans), fullNumber(tiers[k].defaults), percent(tiers[k].defaults, all.defaults), percent(tiers[k].defaults, tiers[k].loans)])
-        .concat([["Total", fullNumber(all.loans), percent(all.loans, all.loans), fullNumber(all.defaults), percent(all.defaults, all.defaults), percent(all.defaults, all.loans)]]), -1);
+        .concat([["Total", fullNumber(all.loans), percent(all.loans, all.loans), fullNumber(all.defaults), percent(all.defaults, all.defaults), percent(all.defaults, all.loans)]]), -1, 4);
     pairChart(byId("tiers"), TIERS.map((t, k) => ({
       name: t.name, title: t.name + " risk", blue: all.loans ? tiers[k].loans / all.loans * 100 : 0, orange: all.defaults ? tiers[k].defaults / all.defaults * 100 : 0,
       dim: chosenFlags && chosenFlags.size && !t.codes.some(c => chosenFlags.has(c)),
@@ -756,6 +875,13 @@ function update() {
     chip.setAttribute("aria-pressed", !!chosen && chosen.has(+chip.dataset.code));
   });
   document.querySelectorAll(".chip[data-measure]").forEach(chip => chip.setAttribute("aria-pressed", chip.dataset.measure === state.measure));
+  // Show the choice on each slicer button
+  document.querySelectorAll(".slicer").forEach(slicer => {
+    const column = slicer.dataset.slicer;
+    const chosen = [...(state.filters[column] || [])].sort();
+    slicer.classList.toggle("on", chosen.length > 0);
+    slicer.querySelector("b").textContent = chosen.length === 0 ? "All" : chosen.length === 1 ? labels[column][chosen[0]] : chosen.length + " chosen";
+  });
   byId("measureBox").style.display = state.page === "policy" ? "none" : "";
   byId("clear").disabled = !hasFilters();
 
@@ -788,27 +914,46 @@ function update() {
 
 /* ==================== 10. Build the slicers and start ==================== */
 
-function makeSlicer(title, id) {
-  const field = document.createElement("fieldset"); field.className = "slicer"; if (id) field.id = id;
-  const legend = document.createElement("legend"); legend.textContent = title; field.append(legend);
-  const chips = document.createElement("div"); chips.className = "chips"; field.append(chips);
-  byId("slicers").append(field);
-  return chips;
-}
-const measureChips = makeSlicer("Show", "measureBox");
 for (const key in MEASURES) {
   const b = document.createElement("button"); b.className = "chip"; b.dataset.measure = key; b.textContent = MEASURES[key].name;
   b.onclick = () => { state.measure = key; update(); };
-  measureChips.append(b);
+  byId("measureBox").append(b);
+}
+
+function closeMenus(except) {
+  document.querySelectorAll(".slicer").forEach(slicer => {
+    if (slicer === except) return;
+    slicer.querySelector(".menu").hidden = true;
+    slicer.querySelector(".drop").setAttribute("aria-expanded", false);
+  });
 }
 for (const column of SLICERS) {
-  const chips = makeSlicer(NAMES[column]);
+  const slicer = document.createElement("div"); slicer.className = "slicer"; slicer.dataset.slicer = column;
+  const button = document.createElement("button"); button.className = "drop"; button.setAttribute("aria-expanded", false);
+  const name = document.createElement("span"); name.textContent = NAMES[column];
+  button.append(name, document.createElement("b"), document.createElement("i"));
+  const menu = document.createElement("div"); menu.className = "menu"; menu.hidden = true;
+  button.onclick = () => {
+    closeMenus(slicer);
+    menu.hidden = !menu.hidden;
+    button.setAttribute("aria-expanded", !menu.hidden);
+  };
   labels[column].forEach((text, code) => {
     const b = document.createElement("button"); b.className = "chip"; b.dataset.column = column; b.dataset.code = code; b.textContent = text;
     b.onclick = () => toggleChip(column, code);
-    chips.append(b);
+    menu.append(b);
   });
+  slicer.append(button, menu);
+  byId("slicers").append(slicer);
 }
+document.addEventListener("click", e => { if (!e.target.closest(".slicer")) closeMenus(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const open = document.querySelector('.drop[aria-expanded="true"]');
+  closeMenus();
+  if (open) open.focus();
+});
+
 FLAGS.forEach((flag, k) => {
   const label = document.createElement("label"); label.className = "check";
   const input = document.createElement("input"); input.type = "checkbox"; input.checked = true;
@@ -822,13 +967,15 @@ FLAGS.forEach((flag, k) => {
 
 byId("clear").onclick = () => { state.filters = {}; update(); };
 byId("filterToggle").onclick = () => {
-  const open = byId("side").classList.toggle("open");
+  const open = byId("slicers").classList.toggle("open");
   byId("filterToggle").textContent = open ? "Hide filters" : "Show filters";
   byId("filterToggle").setAttribute("aria-expanded", open);
 };
 const tabs = [...document.querySelectorAll("nav button")];
 function openPage(page) {
   state.page = page;
+  byId("pageTitle").textContent = PAGES[page][0];
+  byId("pageText").textContent = PAGES[page][1];
   for (const t of tabs) {
     t.setAttribute("aria-selected", t.dataset.page === page);
     byId("page-" + t.dataset.page).hidden = t.dataset.page !== page;
@@ -841,7 +988,7 @@ tabs.forEach(t => { t.onclick = () => openPage(t.dataset.page); });
 let timer;
 addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(render, 120); });
 loading.remove();
-update();
+openPage("overview");
 </script>
 </body>
 </html>

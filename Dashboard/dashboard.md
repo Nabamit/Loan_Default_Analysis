@@ -18,18 +18,21 @@
 
 ## Pages
 
+The pages are in the dark menu on the left.
+
 | Page | What it shows |
 |---|---|
-| Overview | Default rate by age, interest rate, income and time in work, and a heat map of age and interest rate |
+| Overview | Share of defaults in each risk tier, default rate by age, interest rate, income and time in work, and a heat map of age and interest rate |
 | Borrower groups | Job type, credit score, education, loan purpose, marital status, co-signer, dependents and mortgage |
 | Risk flags | Default rate by number of flags, the three risk tiers, and each flag alone |
 | Policy test | Choose the flags and the limit. See how many defaults are avoided and how many good loans are stopped |
 
 ## Slicers
 
+The slicers are above the number cards. Click one to open its list. You can choose more than one group.
+
 | Slicer | Choices |
 |---|---|
-| Show | Default rate, defaults, loans, or money in defaulted loans |
 | Age | 18-25, 26-35, 36-50, 51-69 |
 | Interest rate | Up to 8%, 8-13%, 13-18%, above 18% |
 | Income group | Q1 (lowest) to Q4 (highest) |
@@ -40,7 +43,8 @@
 
 ## How to use it
 
-- Click a bar or a heat map cell. The other charts and the number cards change.
+- Use the buttons at the top right to show the default rate, defaults, loans, or money in defaulted loans.
+- Click a bar, a part of the ring chart or a heat map cell. The other charts and the number cards change.
 - Click it again to remove the filter, or click **Clear all filters**.
 - Point at a chart to see the exact numbers.
 - On a phone, tap **Show filters** to see the slicers.
