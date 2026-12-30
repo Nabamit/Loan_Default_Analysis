@@ -1,120 +1,157 @@
 # Loan Default Analysis
 
-**Module:** Statistics and EDA (Python: pandas, seaborn, scipy, statsmodels)  **Dataset:** [Loan Default Prediction Dataset (Kaggle, nikhil1e9)](https://www.kaggle.com/datasets/nikhil1e9/loan-default)  **Column profile:** [DATA_PROFILE.md](DATA_PROFILE.md)
+A lender loses money when borrowers do not pay back their loans. This project studies 255,347 loans to find out **who defaults more often** and **what the lender can do**. It goes from raw data to a one-page credit policy.
 
----
+**Tools:** Python, pandas, NumPy, SciPy, statsmodels, matplotlib, seaborn, Plotly, Kaggle Notebooks
 
-## 1. Project description
+**Live dashboard:** [Open the interactive dashboard](https://nabamit.github.io/Loan_Default_Analysis/Dashboard/dashboard.html)
 
-**Business context.** A lender is losing money on defaults (11.6% of loans). The credit-policy team wants to know which borrower and loan characteristics are associated with default, how strong each effect is, and how to segment applicants into risk tiers, using statistics rather than gut feel.
+**For managers:** [One-page credit policy recommendation](Report/credit_policy_recommendation.pdf)
 
-**Objective.** Run a full statistical EDA on 255k loans: describe the data, compare defaulters vs non-defaulters, test hypotheses with effect sizes, and turn the findings into a simple risk-segmentation rule and policy recommendations.
+## Main results
 
-**Stakeholders.** Credit-risk / underwriting, pricing team, collections.
+- **11.61%** of loans end in default (29,653 of 255,347).
+- **Age** has the biggest effect: 20.76% default at ages 18-25, but 6.06% at ages 51-69.
+- Loans with **interest above 18%** default in 17.02% of cases. Up to 8% interest, it is 6.61%.
+- **Risks add up:** the default rate goes from 4.51% with no risk flags to 52.90% with five.
+- The **high-risk tier** is only 15.30% of the loans, but it holds 33.14% of the defaults.
 
-**Key questions**
-1. What is the default rate, and how is the data distributed?
-2. Which numeric features (age, income, interest rate…) differ between defaulters and non-defaulters, and by how much?
-3. Which categorical features (employment, co-signer…) are associated with default?
-4. Which combinations of factors identify high-risk borrowers?
-5. What policy changes would reduce defaults?
+![Default rate by number of risk flags](images/06_risk_flags.png)
 
-## 2. Dataset
+## Questions
 
-`Loan_default.csv`: 255,347 loans × 18 columns.
+1. What is the default rate, and how is the data spread?
+2. Which number columns are different for borrowers who default, and by how much?
+3. Which groups of borrowers default more often?
+4. Which risks together make a borrower high-risk?
+5. Which policy changes could reduce defaults?
 
-| Type | Columns |
+## File structure
+
+```
+Loan_Default_Analysis/
+├── README.md                               Main page (you are here)
+├── LICENSE                                 Licence file of this repo
+├── Raw_Data/
+│   └── raw_data.md                         Links to the raw data and what it contains
+├── Clean_Data/
+│   ├── clean_data.md                       What the clean file contains
+│   ├── loan_default_cleaning.ipynb         Cleaning notebook
+│   └── loan_default_clean.csv              Clean data
+├── Analysis/
+│   ├── analyze_data.md                     Tests used and what they showed
+│   └── loan_default_analysis.ipynb         Analysis notebook
+├── Dashboard/
+│   ├── dashboard.md                        What is in this folder and how to open it
+│   ├── loan_default_eda.ipynb              Full story: cleaning, EDA, tests and risk groups
+│   ├── dashboard.html                      Interactive dashboard with slicers
+│   ├── dashboard_data.js                   Data used by the dashboard
+│   └── outputs/                            Every chart as PNG and HTML
+├── Report/
+│   ├── loan_default_report.pdf             Full report
+│   └── credit_policy_recommendation.pdf    One-page credit policy
+└── images/                                 Charts used on this page
+```
+
+## Step by step
+
+### Step 1. Get the raw data
+
+**Where:** [Raw_Data/raw_data.md](Raw_Data/raw_data.md)
+
+The data is the [Loan Default Prediction Dataset](https://www.kaggle.com/datasets/nikhil1e9/loan-default) from Kaggle. It has 255,347 loans and 18 columns.
+
+### Step 2. Clean the data
+
+**Where:** [Clean_Data/loan_default_cleaning.ipynb](Clean_Data/loan_default_cleaning.ipynb) | **Details:** [Clean_Data/clean_data.md](Clean_Data/clean_data.md)
+
+| Check | Found | What was done |
+|---|---|---|
+| Missing values, duplicates, outliers | 0 | Nothing to fix |
+| Work started before age 14 | 10,005 loans | Kept and marked |
+| New columns for the analysis | | 8 added |
+
+All loans were kept. The clean totals match the raw data.
+
+### Step 3. Analyse the data
+
+**Where:** [Analysis/loan_default_analysis.ipynb](Analysis/loan_default_analysis.ipynb) | **Details:** [Analysis/analyze_data.md](Analysis/analyze_data.md)
+
+The analysis looks at one column at a time, then two together, then three or more. There are 17 hypothesis tests, a logistic regression, risk flags and a policy test.
+
+### Step 4. Open the dashboard
+
+**Where:** [Dashboard/dashboard.html](Dashboard/dashboard.html) | **Details:** [Dashboard/dashboard.md](Dashboard/dashboard.md)
+
+The dashboard has four pages: Overview, Borrower groups, Risk flags and Policy test. [Open it here](https://nabamit.github.io/Loan_Default_Analysis/Dashboard/dashboard.html). The notebook [loan_default_eda.ipynb](Dashboard/loan_default_eda.ipynb) tells the full story in one place and makes every chart.
+
+### Step 5. Read the report
+
+**Where:** [Report/loan_default_report.pdf](Report/loan_default_report.pdf) and [Report/credit_policy_recommendation.pdf](Report/credit_policy_recommendation.pdf)
+
+The first PDF explains the full project. The second is a one-page policy for managers.
+
+## Results
+
+| Question | Answer |
 |---|---|
-| ID | `LoanID` |
-| Numeric | `Age` (18–69), `Income` (15k–150k), `LoanAmount` (5k–250k), `CreditScore` (300–849), `MonthsEmployed` (0–119), `NumCreditLines` (1–4), `InterestRate` (2–25%), `LoanTerm` (12–60), `DTIRatio` (0.1–0.9) |
-| Categorical | `Education` (4), `EmploymentType` (4), `MaritalStatus` (3), `HasMortgage`, `HasDependents`, `LoanPurpose` (5), `HasCoSigner` |
-| Target | `Default` (0/1), **11.6% = 1** |
+| 1. What is the default rate? | 11.61%. The defaulted loans hold 13.15% of the money lent. The values are spread almost evenly |
+| 2. What is different for borrowers who default? | They are about 8 years younger, pay 2.72 points more interest, earn less, have worked for less time and borrow more |
+| 3. Which groups default more often? | Ages 18-25 (20.76%), the lowest income group (17.38%), interest above 18% (17.02%) and under 1 year in work (16.97%) |
+| 4. Which risks together are dangerous? | Ages 18-25 with interest above 18% (30.09%), and any loan with 3 or more risk flags (25.15%) |
+| 5. Which policy could help? | Check loans with 3 or more flags by hand. Refusing them all would avoid 33.14% of defaults, but stop 12.96% of good loans |
 
----
+### The four strongest links
 
-## 3. Data cleaning
+![Default rate by age, interest rate, income and time in work](images/02_four_strongest_links.png)
 
-| # | Check | Code | Finding |
-|---|---|---|---|
-| 1 | Shape and types | `df.info()` | 18 columns, correct types |
-| 2 | Missing values | `df.isna().sum()` | **None** |
-| 3 | Duplicates | `df.duplicated().sum()`, `df.LoanID.is_unique` | **None**; LoanID unique |
-| 4 | Range checks | `df.describe()`: age 18–69, score 300–849, DTI 0.1–0.9 | All plausible |
-| 5 | Outliers | IQR rule per numeric column | **None.** Every numeric column is near-uniform (skew ≈ 0) |
-| 6 | Category values | `value_counts()` | Clean and balanced (each level ~20–33%) |
-| 7 | Encode Yes/No | `map({'Yes':1,'No':0})` | For correlation and regression |
-| 8 | Derived features | `AgeBand`, `IncomeQuartile`, `ScoreBand` (Poor <580, Fair 580–669, Good 670–739, Very good 740–799, Excellent 800+), `RateBand`, `TenureBand`, `LoanToIncome = LoanAmount/Income`, `EMI` | For segment analysis |
-| 9 | Drop `LoanID` from the analysis | | |
+### Age and interest rate together
 
-**Insight from cleaning:** perfectly clean data with uniform distributions suggests the data is **synthetic**. Say so in the report.
+![Heat map of the default rate by age and interest rate](images/04_age_and_interest_heatmap.png)
 
----
+### Three risk tiers
 
-## 4. Exploratory data analysis (EDA)
+A loan gets one flag for each risk: age below 30, interest above 18%, income below 50,000, less than 24 months in work, no co-signer.
 
-**Univariate**
-- Target balance bar chart (11.6% default)
-- Histograms/KDEs of numeric columns (flat shapes), count plots of categoricals
-- Summary table: mean, median, std, skew, kurtosis
-
-**Bivariate (feature vs Default)**
-- Default rate by every categorical and every band (bar chart with the 11.6% baseline line)
-- Box/violin plots of Age, Income, InterestRate, MonthsEmployed, LoanAmount split by Default
-- Point-biserial correlations with Default; full correlation heat map
-
-**Multivariate**
-- Default-rate heat maps: AgeBand × RateBand, EmploymentType × HasCoSigner
-- Pair plot on a 5k sample, coloured by Default
-- Logistic regression (`statsmodels.Logit`) to read **odds ratios** with all features together
-
-**Segmentation**
-- Count the risk flags (age < 30, rate > 18%, income < 50k, employed < 24 months, no co-signer) → default rate by number of flags
-
----
-
-## 5. Testing (hypothesis tests)
-
-State H₀/H₁, use α = 0.05, and **report effect size**. With 255k rows almost everything is "significant".
-
-| # | Hypothesis (H₀) | Test | Result | Effect size |
+| Tier | Flags | Share of loans | Default rate | What to do |
 |---|---|---|---|---|
-| 1 | Age is the same for defaulters and non-defaulters | Mann-Whitney U / Welch t | 36.6 vs 44.4 years, p ≈ 0 | **Cohen's d = −0.52 (medium)** |
-| 2 | Interest rate is the same | Mann-Whitney | 15.9% vs 13.2% | d = +0.41 |
-| 3 | Income is the same | Mann-Whitney | 71.8k vs 83.9k | d = −0.31 |
-| 4 | Months employed is the same | Mann-Whitney | 50 vs 61 months | d = −0.30 |
-| 5 | Loan amount is the same | Mann-Whitney | 144.5k vs 125.4k | d = +0.27 |
-| 6 | Credit score is the same | Mann-Whitney | 559 vs 576 | d = −0.11 (small) |
-| 7 | **Loan term** is the same | Mann-Whitney | 36.05 vs 36.02, **p = 0.78** | **None:** fail to reject |
-| 8 | Default is independent of employment type | Chi-square | p ≈ 1e-114 | Cramér's V = 0.046 |
-| 9 | Default is independent of co-signer | Chi-square / two-proportion z | 10.4% vs 12.9% | V = 0.039 |
-| 10 | Default is independent of education / marital status / purpose | Chi-square | All significant | V = 0.02–0.03 (very weak) |
-| 11 | Interest rate is equal across loan purposes | One-way ANOVA | 13.47%–13.53% by purpose, p = 0.55. **Fail to reject** | η² ≈ 0 |
+| Low | 0-1 | 53.17% | 6.76% | Approve in the normal way |
+| Medium | 2 | 31.53% | 13.23% | Standard review |
+| High | 3-5 | 15.30% | 25.15% | Manual check. Ask for a co-signer or a smaller loan |
 
-Also give a 95% confidence interval for the default rate of each risk segment (`statsmodels.stats.proportion.proportion_confint`).
+![Share of loans and share of defaults in each risk tier](images/07_risk_tiers.png)
 
----
+### What a stricter rule would do
 
-## 6. Observations (from this data)
+![Defaults avoided and good loans stopped for each limit](images/08_policy_what_if.png)
 
-1. **Default rate is 11.6%** (29.7k of 255k loans). The data is clean but near-uniform, so it's likely synthetic.
-2. **Age is the strongest single driver:** default falls from **20.8% (18–25) to 16.1% (26–35), 10.8% (36–50) and 6.1% (51+)**.
-3. **Interest rate:** 6.6% default at ≤ 8% → 9.3% (8–13%) → 12.3% (13–18%) → **17.0% above 18%**.
-4. **Income:** the lowest quartile (< 49k) defaults at **17.4%**, vs about 9–10.5% for the other three.
-5. **Job tenure:** < 12 months employed → **16.9%**; 6–10 years → 8.5%.
-6. **Categoricals are weak:** unemployed 13.6% vs full-time 9.5%; no co-signer 12.9% vs 10.4%; dependents, mortgage, education and purpose shift default by only 1–2 points (Cramér's V < 0.05).
-7. **No effect:** loan term (p = 0.78) and DTI ratio (d = 0.06) barely matter. Credit score matters less than expected (d = 0.11).
-8. **Risk flags stack up:** with 0 flags, default is **4.5%**; 1 flag 7.7%; 2 flags 13.2%; 3 flags 22.9%; 4 flags 34.5%; **all 5 flags 52.9%**.
-9. Young (< 30) **and** unemployed **and** rate > 18%: 4,391 loans with **33% default**.
+## Conclusion
 
-## 7. Recommendations
+- **A simple rule works.** Counting five risk flags separates safe loans from risky ones.
+- **Check, do not refuse.** Most high-risk loans are still paid back, so a manual check is better than an automatic "no".
+- **Credit score is weak here.** Its effect is very small in this data. Loan term has no effect.
+- **Be careful with age.** It is protected by law in many countries. The rule also works without age, but it finds fewer defaults (18.56% instead of 33.14%).
 
-1. **Adopt a flag-based risk tier now:** 0–1 flags = auto-approve; 2 = standard review; 3+ = manual underwriting or a co-signer requirement (default 23–53%).
-2. **Young, short-tenure applicants:** require a co-signer or smaller first loans, then step up after good repayment history.
-3. **Break the high-rate trap:** loans priced above 18% default at 17%, so the high rate may itself cause defaults. Review pricing; offer lower rates with collateral instead.
-4. **Income-based limits:** cap loan amount at a multiple of income for the bottom income quartile.
-5. **Don't over-weight credit score, term or DTI** in this portfolio; the evidence for them is weak.
-6. **Next step:** build a predictive model (logistic regression / gradient boosting) on these features and validate on real, non-synthetic data before rollout.
+## Limits
 
-## 8. Deliverables
+- The data is **probably synthetic** (made by a computer). Test the results on real loans before using them.
+- The results show links, not causes.
+- There are no dates, no currency name and no information about recovered money.
+- The limits for the flags come from the project instructions. They were not tuned.
 
-`loan_default_eda.ipynb` (cleaning → EDA → tests table → segmentation) and a 1-page credit-policy recommendation.
+## Run it yourself
+
+1. Install the tools: `pip install pandas numpy scipy statsmodels matplotlib seaborn plotly kaleido notebook`
+2. Open and run `Clean_Data/loan_default_cleaning.ipynb`. It downloads the raw data by itself and saves the clean file.
+3. Open and run `Analysis/loan_default_analysis.ipynb`. It reads the clean file from the `Clean_Data` folder.
+4. Run `Dashboard/loan_default_eda.ipynb`. It needs Google Chrome to save the PNG charts.
+
+On Kaggle, add the clean file as a dataset before step 3. The notebook finds it by itself.
+
+## Data source
+
+Data: [Loan Default Prediction Dataset](https://www.kaggle.com/datasets/nikhil1e9/loan-default) by nikhil1e9 on Kaggle, licence [CC0 1.0, public domain](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Author
+
+**Nabamit Dutta** | [GitHub](https://github.com/Nabamit)
