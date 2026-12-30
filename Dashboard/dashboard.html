@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Default Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23257de0'/><path d='M4 12V8h2v4zm3 0V5h2v7zm3 0V3h2v9z' fill='white'/></svg>">
+<style>
+/* ---------- Colours ---------- */
+:root {
+  color-scheme: light;
+  --blue: #257de0;
+  --blue-dark: #0f4a96;
+  --blue-soft: #e6f0fc;
+  --orange: #f47230;
+  --ink: #191919;
+  --ink-2: #5c5c5c;
+  --line: #e2e5ea;
+  --page: #f2f4f7;
+  --card: #ffffff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 1px; }
+
+/* ---------- Top bar ---------- */
+header {
+  display: flex; align-items: center; gap: 24px; padding: 0 16px;
+  background: var(--blue-dark); color: #fff; min-height: 48px; flex-wrap: wrap;
+}
+header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+nav { display: flex; gap: 2px; align-self: stretch; }
+nav button {
+  background: none; border: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent;
+  color: #dbe8f9; padding: 0 14px; min-height: 42px; font-weight: 600;
+}
+nav button:hover { color: #fff; background: rgba(255,255,255,.08); }
+nav button[aria-selected="true"] { color: #fff; border-bottom-color: #fff; background: rgba(255,255,255,.14); }
+nav button:focus-visible { outline-color: #fff; outline-offset: -3px; }
+header .author { margin-left: auto; color: #dbe8f9; font-size: 12px; }
+
+/* ---------- Layout ---------- */
+.body { flex: 1; min-height: 0; display: flex; }
+aside {
+  width: 264px; flex: none; background: var(--card); border-right: 1px solid var(--line);
+  padding: 10px 12px; overflow-y: auto;
+}
+main { flex: 1; min-width: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+
+/* ---------- Slicers ---------- */
+.slicer { margin: 0 0 7px; border: 0; padding: 0; }
+.slicer legend { font-weight: 600; font-size: 12px; padding: 0; margin-bottom: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  border: 1px solid #cfd5dd; background: #fff; border-radius: 4px; padding: 2px 6px; font-size: 11.5px; min-height: 24px;
+}
+.chip:hover { border-color: var(--blue); }
+.chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.clear {
+  width: 100%; border: 1px solid var(--blue-dark); background: #fff; color: var(--blue-dark);
+  border-radius: 4px; padding: 5px; font-weight: 600; margin-bottom: 10px;
+}
+.clear:hover { background: var(--blue-soft); }
+.clear:disabled { border-color: #cfd5dd; color: #777; cursor: default; background: #fff; }
+#filterToggle { display: none; }
+
+/* ---------- Number cards ---------- */
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+.kpi .label { color: var(--ink-2); font-size: 12px; }
+.kpi .value { font-size: 23px; font-weight: 600; line-height: 1.2; }
+.kpi .note { color: var(--ink-2); font-size: 11.5px; }
+
+/* ---------- Active filters ---------- */
+.active { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--ink-2); font-size: 12px; min-height: 22px; }
+.active button { border: 0; background: var(--blue-soft); color: var(--blue-dark); border-radius: 4px; padding: 2px 8px; font-size: 12px; }
+.active button:hover { background: #cce3fd; }
+
+/* ---------- Charts ---------- */
+.grid { flex: 1; min-height: 0; display: grid; gap: 10px; }
+.grid[hidden] { display: none; }
+#page-overview { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+#page-groups { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; }
+#page-flags { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; }
+#page-policy { grid-template-columns: 280px 1fr; grid-template-rows: 1fr auto; }
+#page-policy .rule { grid-row: span 2; }
+.span2 { grid-column: span 2; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+}
+.card h2 { font-size: 13.5px; margin: 0; font-weight: 600; }
+.card p { margin: 1px 0 4px; color: var(--ink-2); font-size: 12px; }
+.plot { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.plot svg { position: absolute; inset: 0; display: block; }
+.plot text { font-size: 12px; fill: var(--ink-2); }
+.plot text.val { fill: var(--ink); font-weight: 600; }
+.bar { cursor: pointer; }
+.bar:hover .mark { filter: brightness(.88); }
+.bar.dim .mark { opacity: .35; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 2px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* ---------- Tables ---------- */
+.scroll { overflow: auto; flex: 1; min-height: 0; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+th:first-child, td:first-child { text-align: left; }
+tr.picked td { background: var(--blue-soft); font-weight: 600; }
+
+/* ---------- Policy controls ---------- */
+.check { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+.check input { width: 16px; height: 16px; accent-color: var(--blue); }
+.control-title { font-weight: 600; margin: 8px 0 4px; font-size: 12.5px; }
+
+/* ---------- Tooltip ---------- */
+#tip {
+  position: fixed; z-index: 10; pointer-events: none; background: #191919; color: #fff; padding: 7px 10px;
+  border-radius: 5px; font-size: 12px; max-width: 260px; opacity: 0; transition: opacity .1s;
+}
+#tip b { display: block; margin-bottom: 2px; }
+#loading { padding: 40px; text-align: center; font-size: 15px; }
+
+/* ---------- Small laptops and phones ---------- */
+@media (max-height: 640px) and (min-width: 1000px) {
+  .grid { min-height: 440px; flex: none; height: 440px; }
+}
+@media (max-width: 999px) {
+  body { height: auto; overflow: visible; display: block; }
+  header { padding: 8px 12px 0; gap: 4px 16px; }
+  header .author { display: none; }
+  nav { width: 100%; overflow-x: auto; }
+  nav button { padding: 0 11px; min-height: 44px; white-space: nowrap; }
+  .body { display: block; }
+  aside { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  #filterToggle { display: block; width: 100%; min-height: 40px; border: 1px solid #cfd5dd; background: #fff; border-radius: 4px; font-weight: 600; }
+  #slicerBox { display: none; padding-top: 10px; }
+  aside.open #slicerBox { display: block; }
+  .chip { min-height: 34px; padding: 4px 11px; font-size: 13px; }
+  main { overflow: visible; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  #page-overview, #page-groups, #page-flags { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+  #page-policy { grid-template-columns: 1fr; grid-template-rows: none; }
+  #page-policy .rule { grid-row: auto; }
+  .plot { flex: none; height: 230px; }
+}
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  #page-overview, #page-groups, #page-flags { grid-template-columns: 1fr; }
+  .span2 { grid-column: auto; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Loan Default Dashboard</h1>
+  <nav role="tablist" aria-label="Pages">
+    <button role="tab" data-page="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-page="groups" aria-selected="false">Borrower groups</button>
+    <button role="tab" data-page="flags" aria-selected="false">Risk flags</button>
+    <button role="tab" data-page="policy" aria-selected="false">Policy test</button>
+  </nav>
+  <span class="author">Nabamit Dutta</span>
+</header>
+
+<div class="body">
+  <aside id="side">
+    <button id="filterToggle" aria-expanded="false">Show filters</button>
+    <div id="slicerBox">
+      <button class="clear" id="clear">Clear all filters</button>
+      <div id="slicers"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div id="loading">Loading 255,347 loans. This can take a few seconds.</div>
+    <div class="kpis" id="kpis"></div>
+    <div class="active" id="active" aria-live="polite"></div>
+
+    <section class="grid" id="page-overview">
+      <div class="card"><h2 data-title="Age"></h2><div class="plot" data-column="AgeBand"></div></div>
+      <div class="card"><h2 data-title="Interest rate"></h2><div class="plot" data-column="RateBand"></div></div>
+      <div class="card"><h2 data-title="Income group"></h2><div class="plot" data-column="IncomeQuartile"></div></div>
+      <div class="card"><h2 data-title="Time in work"></h2><div class="plot" data-column="TenureBand"></div></div>
+      <div class="card span2"><h2 data-title="Age and interest rate together"></h2><div class="plot" id="heat"></div></div>
+    </section>
+
+    <section class="grid" id="page-groups" hidden>
+      <div class="card"><h2 data-title="Employment"></h2><div class="plot" data-column="EmploymentType" data-flat></div></div>
+      <div class="card"><h2 data-title="Credit score"></h2><div class="plot" data-column="ScoreBand" data-flat></div></div>
+      <div class="card"><h2 data-title="Education"></h2><div class="plot" data-column="Education" data-flat></div></div>
+      <div class="card"><h2 data-title="Loan purpose"></h2><div class="plot" data-column="LoanPurpose" data-flat></div></div>
+      <div class="card"><h2 data-title="Marital status"></h2><div class="plot" data-column="MaritalStatus" data-flat></div></div>
+      <div class="card"><h2 data-title="Co-signer"></h2><div class="plot" data-column="HasCoSigner" data-flat></div></div>
+      <div class="card"><h2 data-title="Dependents"></h2><div class="plot" data-column="HasDependents" data-flat></div></div>
+      <div class="card"><h2 data-title="Mortgage"></h2><div class="plot" data-column="HasMortgage" data-flat></div></div>
+    </section>
+
+    <section class="grid" id="page-flags" hidden>
+      <div class="card"><h2 data-title="Number of risk flags"></h2><div class="plot" data-column="RiskFlags"></div></div>
+      <div class="card"><h2>Share of loans and share of defaults in each risk tier</h2>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Share of loans</span><span><i style="background:var(--orange)"></i>Share of defaults</span></div>
+        <div class="plot" id="tiers"></div></div>
+      <div class="card"><h2>Default rate with and without each flag</h2>
+        <div class="legend"><span><i style="background:var(--orange)"></i>With the flag</span><span><i style="background:var(--blue)"></i>Without the flag</span></div>
+        <div class="plot" id="single"></div></div>
+      <div class="card"><h2>Risk tiers in numbers</h2><p>Low: 0-1 flags. Medium: 2 flags. High: 3-5 flags.</p>
+        <div class="scroll" id="tierTable"></div></div>
+    </section>
+
+    <section class="grid" id="page-policy" hidden>
+      <div class="card rule">
+        <h2>Build a rule</h2>
+        <p>Choose the flags. Then choose how many flags a loan may have.</p>
+        <div class="scroll">
+          <div class="control-title">Flags to count</div>
+          <div id="flagChecks"></div>
+          <div class="control-title">Approve loans with up to</div>
+          <div class="chips" id="cutoffs"></div>
+          <p style="margin-top:10px">Age is protected by law in many countries. Turn it off to test the rule without age.</p>
+        </div>
+      </div>
+      <div class="card"><h2>Defaults avoided and good loans stopped, for every limit</h2>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Defaults avoided</span><span><i style="background:var(--orange)"></i>Good loans stopped</span></div>
+        <div class="plot" id="policyChart"></div></div>
+      <div class="card"><h2>All limits in numbers</h2><div class="scroll" id="policyTable"></div></div>
+    </section>
+  </main>
+</div>
+<div id="tip" role="status"></div>
+
+<script src="dashboard_data.js"></script>
+<script>
+"use strict";
+
+/* ==================== 1. Read the data ==================== */
+
+const DATA = window.LOAN_DATA;
+const loading = document.getElementById("loading");
+if (!DATA) {
+  loading.textContent = "The file dashboard_data.js was not found. Keep it in the same folder as dashboard.html.";
+  throw new Error("dashboard_data.js is missing");
+}
+const LOANS = DATA.loans;
+
+// Each column is one long text with one digit for each loan. We change it into numbers.
+function readDigits(text) {
+  const numbers = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) numbers[i] = text.charCodeAt(i) - 48;
+  return numbers;
+}
+
+const codes = {};
+for (const name in DATA.codes) codes[name] = readDigits(DATA.codes[name]);
+const labels = Object.assign({}, DATA.labels);
+const amount = Float64Array.from(DATA.loanAmount);
+const isDefault = codes.Default;
+
+const FLAGS = [
+  { column: "Flag_Young", name: "Age below 30" },
+  { column: "Flag_HighRate", name: "Interest above 18%" },
+  { column: "Flag_LowIncome", name: "Income below 50,000" },
+  { column: "Flag_ShortWork", name: "Under 24 months in work" },
+  { column: "Flag_NoCoSigner", name: "No co-signer" },
+];
+
+// Count the risk flags of every loan
+codes.RiskFlags = new Uint8Array(LOANS);
+for (const flag of FLAGS) {
+  for (let i = 0; i < LOANS; i++) codes.RiskFlags[i] += codes[flag.column][i];
+}
+labels.RiskFlags = ["0", "1", "2", "3", "4", "5"];
+
+/* ==================== 2. Settings ==================== */
+
+const NAMES = {
+  AgeBand: "Age", RateBand: "Interest rate", IncomeQuartile: "Income group", TenureBand: "Time in work",
+  EmploymentType: "Employment", LoanPurpose: "Loan purpose", HasCoSigner: "Co-signer", Education: "Education",
+  MaritalStatus: "Marital status", HasDependents: "Dependents", HasMortgage: "Mortgage",
+  ScoreBand: "Credit score", RiskFlags: "Risk flags",
+};
+const COLUMNS = Object.keys(NAMES);
+const SLICERS = ["AgeBand", "RateBand", "IncomeQuartile", "TenureBand", "EmploymentType", "LoanPurpose", "HasCoSigner"];
+
+const MEASURES = {
+  rate: { name: "Default rate", get: g => g.loans ? g.defaults / g.loans * 100 : null, format: v => v.toFixed(1) + "%" },
+  defaults: { name: "Defaults", get: g => g.defaults, format: shortNumber },
+  loans: { name: "Loans", get: g => g.loans, format: shortNumber },
+  money: { name: "Money in defaulted loans", get: g => g.badMoney, format: shortNumber },
+};
+const TIERS = [
+  { name: "Low", codes: [0, 1] }, { name: "Medium", codes: [2] }, { name: "High", codes: [3, 4, 5] },
+];
+
+const state = { page: "overview", measure: "rate", filters: {}, ruleFlags: [true, true, true, true, true], limit: 2 };
+
+/* ==================== 3. Small helpers ==================== */
+
+const byId = id => document.getElementById(id);
+const fullNumber = v => Math.round(v).toLocaleString("en-US");
+const percent = (part, whole) => whole ? (part / whole * 100).toFixed(2) + "%" : "no loans";
+
+function shortNumber(v) {
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + "B";
+  if (v >= 1e6) return (v / 1e6).toFixed(1) + "M";
+  if (v >= 1e4) return (v / 1e3).toFixed(1) + "K";
+  return fullNumber(v);
+}
+function emptyGroup() { return { loans: 0, defaults: 0, money: 0, badMoney: 0 }; }
+function addLoan(group, i) {
+  group.loans += 1;
+  group.money += amount[i];
+  if (isDefault[i]) { group.defaults += 1; group.badMoney += amount[i]; }
+}
+function joinGroups(groups) {
+  const total = emptyGroup();
+  for (const g of groups) for (const key in total) total[key] += g[key];
+  return total;
+}
+
+/* ==================== 4. Count the loans ==================== */
+/* A chart does not use its own filter. So all its bars stay visible, and you can pick another bar. */
+
+function countLoans() {
+  const active = COLUMNS.filter(c => state.filters[c] && state.filters[c].size);
+  const allowed = active.map(c => labels[c].map((_, code) => state.filters[c].has(code)));
+  const activeCodes = active.map(c => codes[c]);
+
+  const result = { total: emptyGroup(), columns: {}, heat: [], withFlag: [], withoutFlag: [], rule: [] };
+  for (const c of COLUMNS) result.columns[c] = labels[c].map(emptyGroup);
+  for (const _ of labels.AgeBand) result.heat.push(labels.RateBand.map(emptyGroup));
+  for (const _ of FLAGS) { result.withFlag.push(emptyGroup()); result.withoutFlag.push(emptyGroup()); }
+  for (let n = 0; n <= FLAGS.length; n++) result.rule.push(emptyGroup());
+
+  // Only count the columns that are on this page. This keeps the dashboard fast.
+  const plots = [...byId("page-" + state.page).querySelectorAll("[data-column]")];
+  const needed = new Set(plots.map(p => p.dataset.column).concat("RiskFlags"));
+  const neededList = [...needed];
+
+  const onOverview = state.page === "overview", onFlags = state.page === "flags", onPolicy = state.page === "policy";
+  const ruleColumns = FLAGS.filter((_, k) => state.ruleFlags[k]).map(f => codes[f.column]);
+
+  for (let i = 0; i < LOANS; i++) {
+    // How many filters does this loan fail?
+    let failed = 0, failedColumn = "", failedOutsideHeat = false;
+    for (let k = 0; k < active.length; k++) {
+      if (!allowed[k][activeCodes[k][i]]) {
+        failed += 1;
+        failedColumn = active[k];
+        if (failedColumn !== "AgeBand" && failedColumn !== "RateBand") failedOutsideHeat = true;
+      }
+    }
+    if (onOverview && !failedOutsideHeat) addLoan(result.heat[codes.AgeBand[i]][codes.RateBand[i]], i);
+
+    if (failed === 0) {
+      addLoan(result.total, i);
+      for (const c of neededList) addLoan(result.columns[c][codes[c][i]], i);
+      for (let k = 0; onFlags && k < FLAGS.length; k++) {
+        addLoan(codes[FLAGS[k].column][i] ? result.withFlag[k] : result.withoutFlag[k], i);
+      }
+      if (onPolicy) {
+        let flags = 0;
+        for (const column of ruleColumns) flags += column[i];
+        addLoan(result.rule[flags], i);
+      }
+    } else if (failed === 1 && needed.has(failedColumn)) {
+      addLoan(result.columns[failedColumn][codes[failedColumn][i]], i);
+    }
+  }
+  return result;
+}
+
+/* ==================== 5. Filters ==================== */
+
+function toggleFilter(column, codeList) {
+  const current = state.filters[column] || new Set();
+  const same = codeList.length === current.size && codeList.every(c => current.has(c));
+  state.filters[column] = same ? new Set() : new Set(codeList);
+  update();
+}
+function toggleChip(column, code) {
+  const current = state.filters[column] || new Set();
+  if (current.has(code)) current.delete(code); else current.add(code);
+  if (current.size === labels[column].length) current.clear();   // all groups chosen = no filter
+  state.filters[column] = current;
+  update();
+}
+function hasFilters() { return COLUMNS.some(c => state.filters[c] && state.filters[c].size); }
+
+/* ==================== 6. Drawing tools ==================== */
+
+const SVG = "http://www.w3.org/2000/svg";
+function draw(parent, tag, attributes, text) {
+  const node = document.createElementNS(SVG, tag);
+  for (const key in attributes) node.setAttribute(key, attributes[key]);
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+function startChart(box) {
+  box.innerHTML = "";
+  const width = box.clientWidth, height = box.clientHeight;
+  const svg = draw(box, "svg", { width, height, viewBox: `0 0 ${width} ${height}` });
+  return { svg, width, height };
+}
+function niceTicks(max) {
+  if (max <= 0) return [0, 1];
+  const power = Math.pow(10, Math.floor(Math.log10(max / 3)));
+  const step = [1, 2, 5, 10].map(s => s * power).find(s => max / s <= 4) || 10 * power;
+  const ticks = [];
+  for (let t = 0; t < max + step * 0.999; t += step) ticks.push(t);
+  return ticks;
+}
+const axisText = v => v >= 1e9 ? v / 1e9 + "B" : v >= 1e6 ? v / 1e6 + "M" : v >= 1e4 ? v / 1e3 + "K" : +v.toFixed(2) + "";
+
+const tip = byId("tip");
+function showTip(x, y, title, lines) {
+  tip.innerHTML = "";
+  const b = document.createElement("b"); b.textContent = title; tip.appendChild(b);
+  for (const line of lines) { const d = document.createElement("div"); d.textContent = line; tip.appendChild(d); }
+  tip.style.opacity = 1;
+  const left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8);
+  const top = y + tip.offsetHeight + 24 > innerHeight ? y - tip.offsetHeight - 12 : y + 14;
+  tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+}
+const hideTip = () => { tip.style.opacity = 0; };
+
+function makeInteractive(node, title, lines, onClick) {
+  node.setAttribute("aria-label", title + ". " + lines.join(". "));
+  node.addEventListener("mousemove", e => showTip(e.clientX, e.clientY, title, lines));
+  node.addEventListener("mouseleave", hideTip);
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, title, lines); });
+  node.addEventListener("blur", hideTip);
+  if (onClick) {
+    node.setAttribute("role", "button");
+    node.addEventListener("click", () => { hideTip(); onClick(); });
+    node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } });
+  } else {
+    node.setAttribute("role", "img");
+    node.style.cursor = "default";
+  }
+}
+function groupLines(g) {
+  return [
+    "Default rate: " + percent(g.defaults, g.loans), "Loans: " + fullNumber(g.loans), "Defaults: " + fullNumber(g.defaults),
+    "Money in defaulted loans: " + fullNumber(g.badMoney),
+  ].concat(g.loans > 0 && g.loans < 100 ? ["Small group: be careful with this rate"] : []);
+}
+function roundedTop(x, y, w, h) {
+  const r = Math.min(4, h, w / 2);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function roundedRight(x, y, w, h) {
+  const r = Math.min(4, w, h / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function axisLabel(svg, x, y, text, room) {
+  // Long labels go on two lines
+  const words = text.split(" ");
+  if (text.length * 6.3 > room && words.length > 1) {
+    const middle = Math.ceil(words.length / 2);
+    draw(svg, "text", { x, y, "text-anchor": "middle" }, words.slice(0, middle).join(" "));
+    draw(svg, "text", { x, y: y + 13, "text-anchor": "middle" }, words.slice(middle).join(" "));
+  } else {
+    draw(svg, "text", { x, y, "text-anchor": "middle" }, text);
+  }
+}
+
+/* ==================== 7. Charts ==================== */
+
+function columnChart(box, column, groups, total) {
+  const { svg, width, height } = startChart(box);
+  const measure = MEASURES[state.measure];
+  const values = groups.map(measure.get);
+  const average = state.measure === "rate" ? measure.get(total) : null;
+  const ticks = niceTicks(Math.max(...values.map(v => v || 0), average || 0) * 1.08);
+  const top = 12, bottom = height - 32, left = 40, right = width - 6;
+  const y = v => bottom - v / ticks[ticks.length - 1] * (bottom - top);
+
+  for (const t of ticks) {
+    draw(svg, "line", { x1: left, x2: right, y1: y(t), y2: y(t), stroke: t ? "#e7e7e7" : "#c2c2c2" });
+    draw(svg, "text", { x: left - 6, y: y(t) + 4, "text-anchor": "end" }, axisText(t) + (state.measure === "rate" ? "%" : ""));
+  }
+  const slot = (right - left) / groups.length;
+  const barWidth = Math.min(slot * 0.62, 64);
+  const chosen = state.filters[column];
+  const labelsToDraw = [];
+
+  groups.forEach((g, code) => {
+    const v = values[code] || 0;
+    const x = left + slot * code + (slot - barWidth) / 2;
+    const dim = chosen && chosen.size && !chosen.has(code);
+    const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
+    draw(node, "rect", { x: left + slot * code, y: top, width: slot, height: bottom - top, fill: "transparent" });
+    if (v > 0) draw(node, "path", { class: "mark", d: roundedTop(x, y(v), barWidth, bottom - y(v)), fill: "var(--blue)" });
+    const title = column === "RiskFlags" ? labels[column][code] + " risk flags" : NAMES[column] + ": " + labels[column][code];
+    makeInteractive(node, title, groupLines(g), () => toggleFilter(column, [code]));
+    labelsToDraw.push([x + barWidth / 2, y(v) - 5, values[code] === null ? "no loans" : measure.format(values[code])]);
+    axisLabel(svg, left + slot * code + slot / 2, bottom + 14, labels[column][code], slot);
+  });
+
+  if (average !== null) {
+    draw(svg, "line", { x1: left, x2: right, y1: y(average), y2: y(average), stroke: "#5c5c5c", "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" });
+  }
+  for (const [x, yText, text] of labelsToDraw) {
+    draw(svg, "text", { class: "val", x, y: yText, "text-anchor": "middle", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke", "pointer-events": "none" }, text);
+  }
+}
+
+function barChart(box, column, groups, total) {
+  const { svg, width, height } = startChart(box);
+  const measure = MEASURES[state.measure];
+  const values = groups.map(measure.get);
+  const average = state.measure === "rate" ? measure.get(total) : null;
+  const max = Math.max(...values.map(v => v || 0), average || 0) || 1;
+  const left = 86, right = width - 14;
+  const slot = Math.min(height / groups.length, 46);
+  const barHeight = Math.min(slot * 0.6, 24);
+  const chosen = state.filters[column];
+  const x = v => left + v / max * (right - left);
+  const labelsToDraw = [];
+
+  groups.forEach((g, code) => {
+    const v = values[code] || 0;
+    const yTop = slot * code + (slot - barHeight) / 2;
+    const dim = chosen && chosen.size && !chosen.has(code);
+    const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
+    draw(node, "rect", { x: 0, y: slot * code, width, height: slot, fill: "transparent" });
+    draw(node, "text", { x: left - 7, y: yTop + barHeight / 2 + 4, "text-anchor": "end" }, labels[column][code]);
+    if (v > 0) draw(node, "path", { class: "mark", d: roundedRight(left, yTop, Math.max(x(v) - left, 1), barHeight), fill: "var(--blue)" });
+    makeInteractive(node, NAMES[column] + ": " + labels[column][code], groupLines(g), () => toggleFilter(column, [code]));
+    const inside = x(v) - left > 60;   // long bars have room for the number
+    labelsToDraw.push([inside ? left + 8 : x(v) + 6, yTop + barHeight / 2 + 4, values[code] === null ? "no loans" : measure.format(values[code]), inside && !dim]);
+  });
+  draw(svg, "line", { x1: left, x2: left, y1: 0, y2: slot * groups.length, stroke: "#c2c2c2" });
+  if (average !== null) {
+    draw(svg, "line", { x1: x(average), x2: x(average), y1: 0, y2: slot * groups.length, stroke: "#5c5c5c", "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" });
+  }
+  for (const [xText, y, text, white] of labelsToDraw) {
+    draw(svg, "text", { class: "val", x: xText, y, style: white ? "fill:#fff" : "", "pointer-events": "none" }, text);
+  }
+}
+
+const HEAT_COLORS = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"];
+function heatMap(box, cells) {
+  const { svg, width, height } = startChart(box);
+  const measure = MEASURES[state.measure];
+  let max = 0;
+  for (const row of cells) for (const g of row) max = Math.max(max, measure.get(g) || 0);
+  const left = 52, bottom = height - 20, top = 2;
+  const w = (width - left) / 4, h = (bottom - top) / 4;
+  const ages = state.filters.AgeBand, rates = state.filters.RateBand;
+
+  cells.forEach((row, a) => {
+    draw(svg, "text", { x: left - 8, y: top + h * a + h / 2 + 4, "text-anchor": "end" }, labels.AgeBand[a]);
+    row.forEach((g, r) => {
+      const v = measure.get(g);
+      const step = v === null || max === 0 ? 0 : Math.min(HEAT_COLORS.length - 1, Math.floor(v / max * (HEAT_COLORS.length - 0.01)));
+      const dim = (ages && ages.size && !ages.has(a)) || (rates && rates.size && !rates.has(r));
+      const node = draw(svg, "g", { class: "bar" + (dim ? " dim" : "") });
+      draw(node, "rect", { class: "mark", x: left + w * r + 1, y: top + h * a + 1, width: w - 2, height: h - 2, rx: 3, fill: v === null ? "#efefef" : HEAT_COLORS[step] });
+      draw(node, "text", { x: left + w * r + w / 2, y: top + h * a + h / 2 + 5, "text-anchor": "middle", style: `font-weight:600;font-size:13px;fill:${step >= 7 && !dim ? "#fff" : "#191919"}` }, v === null ? "no loans" : measure.format(v));
+      const both = () => {
+        const same = ages && rates && ages.size === 1 && rates.size === 1 && ages.has(a) && rates.has(r);
+        state.filters.AgeBand = new Set(same ? [] : [a]);
+        state.filters.RateBand = new Set(same ? [] : [r]);
+        update();
+      };
+      makeInteractive(node, "Age " + labels.AgeBand[a] + ", interest " + labels.RateBand[r], groupLines(g), both);
+    });
+  });
+  labels.RateBand.forEach((text, r) => draw(svg, "text", { x: left + w * r + w / 2, y: height - 5, "text-anchor": "middle" }, text));
+}
+
+// Two bars side by side. Used for tiers and for the policy test. All values are percent.
+function addValueLabel(node, x, y, value, slot) {
+  const text = value.toFixed(1) + "%";
+  if (slot >= 85) {
+    draw(node, "text", { class: "val", x, y: y - 4, "text-anchor": "middle" }, text);
+  } else {
+    // Small screen: turn the label, so two labels never cover each other
+    draw(node, "text", { class: "val", x: 0, y: 0, transform: `translate(${x + 4}, ${y - 5}) rotate(-90)` }, text);
+  }
+}
+function pairChart(box, items) {
+  const { svg, width, height } = startChart(box);
+  const turned = (width - 46) / items.length < 85;
+  const top = turned ? 46 : 16, bottom = height - 22, left = 40, right = width - 6;
+  const max = Math.max(...items.map(d => Math.max(d.blue, d.orange))) || 1;
+  const ticks = niceTicks(max * 1.05);
+  const y = v => bottom - v / ticks[ticks.length - 1] * (bottom - top);
+  for (const t of ticks) {
+    draw(svg, "line", { x1: left, x2: right, y1: y(t), y2: y(t), stroke: t ? "#e7e7e7" : "#c2c2c2" });
+    draw(svg, "text", { x: left - 6, y: y(t) + 4, "text-anchor": "end" }, axisText(t) + "%");
+  }
+  const slot = (right - left) / items.length;
+  const barWidth = Math.min(slot * 0.36, 60);
+  items.forEach((d, k) => {
+    const center = left + slot * k + slot / 2;
+    const node = draw(svg, "g", { class: "bar" + (d.dim ? " dim" : "") });
+    draw(node, "rect", { x: left + slot * k, y: top, width: slot, height: bottom - top, fill: d.picked ? "var(--blue-soft)" : "transparent" });
+    if (d.blue > 0) draw(node, "path", { class: "mark", d: roundedTop(center - barWidth - 1, y(d.blue), barWidth, bottom - y(d.blue)), fill: "var(--blue)" });
+    if (d.orange > 0) draw(node, "path", { class: "mark", d: roundedTop(center + 1, y(d.orange), barWidth, bottom - y(d.orange)), fill: "var(--orange)" });
+    addValueLabel(node, center - barWidth / 2 - 1, y(d.blue), d.blue, slot);
+    addValueLabel(node, center + barWidth / 2 + 1, y(d.orange), d.orange, slot);
+    draw(svg, "text", { x: center, y: bottom + 15, "text-anchor": "middle" }, d.name);
+    makeInteractive(node, d.title, d.lines, d.click);
+  });
+}
+
+function singleFlagChart(box, withFlag, withoutFlag) {
+  const { svg, width, height } = startChart(box);
+  const rate = g => g.loans ? g.defaults / g.loans * 100 : 0;
+  const max = Math.max(...withFlag.map(rate), ...withoutFlag.map(rate)) || 1;
+  const left = 158, right = width - 48, slot = height / FLAGS.length;
+  const barHeight = Math.min(slot * 0.36, 16);
+  const x = v => left + v / max * (right - left);
+  FLAGS.forEach((flag, k) => {
+    const middle = slot * k + slot / 2;
+    draw(svg, "text", { x: left - 8, y: middle + 4, "text-anchor": "end" }, flag.name);
+    [[withFlag[k], "var(--orange)", middle - barHeight - 1, "With: "], [withoutFlag[k], "var(--blue)", middle + 1, "Without: "]].forEach(([g, color, yTop, word]) => {
+      const v = rate(g);
+      const node = draw(svg, "g", { class: "bar" });
+      if (v > 0) draw(node, "path", { class: "mark", d: roundedRight(left, yTop, Math.max(x(v) - left, 1), barHeight), fill: color });
+      draw(node, "text", { class: "val", x: x(v) + 5, y: yTop + barHeight / 2 + 4 }, g.loans ? v.toFixed(1) + "%" : "no loans");
+      makeInteractive(node, word + flag.name, groupLines(g), null);
+    });
+  });
+  draw(svg, "line", { x1: left, x2: left, y1: 0, y2: height, stroke: "#c2c2c2" });
+}
+
+function makeTable(box, heads, rows, pickedRow) {
+  const table = document.createElement("table");
+  const headRow = table.createTHead().insertRow();
+  for (const h of heads) { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; headRow.appendChild(th); }
+  const body = table.createTBody();
+  rows.forEach((cells, k) => {
+    const tr = body.insertRow();
+    if (k === pickedRow) tr.className = "picked";
+    for (const c of cells) tr.insertCell().textContent = c;
+  });
+  box.replaceChildren(table);
+}
+
+/* ==================== 8. Number cards ==================== */
+
+function showCards(cards) {
+  byId("kpis").replaceChildren(...cards.map(([label, value, note]) => {
+    const card = document.createElement("div"); card.className = "kpi";
+    for (const [cls, text] of [["label", label], ["value", value], ["note", note]]) {
+      const d = document.createElement("div"); d.className = cls; d.textContent = text; card.appendChild(d);
+    }
+    return card;
+  }));
+}
+
+/* ==================== 9. Update the page ==================== */
+
+let result;
+function policyRows() {
+  const used = state.ruleFlags.filter(Boolean).length;
+  const total = result.total, good = total.loans - total.defaults;
+  const rows = [];
+  for (let limit = used; limit >= 0; limit--) {
+    const approved = joinGroups(result.rule.slice(0, limit + 1));
+    rows.push({
+      limit, approved,
+      approvedShare: total.loans ? approved.loans / total.loans * 100 : 0,
+      rate: approved.loans ? approved.defaults / approved.loans * 100 : null,
+      avoided: total.defaults ? (total.defaults - approved.defaults) / total.defaults * 100 : 0,
+      goodStopped: good ? (good - (approved.loans - approved.defaults)) / good * 100 : 0,
+    });
+  }
+  return rows;
+}
+
+function render() {
+  const total = result.total;
+  const measure = MEASURES[state.measure];
+  document.querySelectorAll("[data-title]").forEach(h => {
+    h.textContent = measure.name + " by " + h.dataset.title.charAt(0).toLowerCase() + h.dataset.title.slice(1);
+  });
+
+  if (state.page === "policy") {
+    const rows = policyRows();
+    const now = rows.find(r => r.limit === state.limit) || rows[0];
+    const oldRate = total.loans ? total.defaults / total.loans * 100 : 0;
+    showCards([
+      ["Loans in this selection", fullNumber(total.loans), "before the rule"],
+      ["Default rate today", oldRate.toFixed(2) + "%", "before the rule"],
+      ["Loans approved", now.approvedShare.toFixed(2) + "%", fullNumber(now.approved.loans) + " loans"],
+      ["New default rate", now.rate === null ? "no loans" : now.rate.toFixed(2) + "%", now.rate === null ? "" : (oldRate - now.rate).toFixed(1) + " points lower"],
+      ["Defaults avoided", now.avoided.toFixed(2) + "%", fullNumber(total.defaults - now.approved.defaults) + " defaults"],
+      ["Good loans stopped", now.goodStopped.toFixed(2) + "%", fullNumber(total.loans - total.defaults - now.approved.loans + now.approved.defaults) + " loans"],
+    ]);
+    const flagWord = n => n + (n === 1 ? " flag" : " flags");
+    makeTable(byId("policyTable"), ["Approve up to", "Loans approved", "Approved %", "New default rate", "Defaults avoided", "Good loans stopped"],
+      rows.map(r => [flagWord(r.limit), fullNumber(r.approved.loans), r.approvedShare.toFixed(2) + "%", r.rate === null ? "no loans" : r.rate.toFixed(2) + "%", r.avoided.toFixed(2) + "%", r.goodStopped.toFixed(2) + "%"]),
+      rows.indexOf(now));
+    pairChart(byId("policyChart"), rows.map(r => ({
+      name: r.limit === 0 ? "0 flags" : "Up to " + r.limit, title: "Approve up to " + flagWord(r.limit), blue: r.avoided, orange: r.goodStopped, picked: r.limit === now.limit,
+      lines: ["Defaults avoided: " + r.avoided.toFixed(2) + "%", "Good loans stopped: " + r.goodStopped.toFixed(2) + "%", "Loans approved: " + r.approvedShare.toFixed(2) + "%"],
+      click: () => { state.limit = r.limit; update(); },
+    })));
+    return;
+  }
+
+  const flagGroups = result.columns.RiskFlags;
+  const chosenFlags = state.filters.RiskFlags;
+  const high = joinGroups([3, 4, 5].filter(c => !chosenFlags || !chosenFlags.size || chosenFlags.has(c)).map(c => flagGroups[c]));
+  showCards([
+    ["Loans", fullNumber(total.loans), percent(total.loans, LOANS) + " of all loans"],
+    ["Defaults", fullNumber(total.defaults), "loans not paid back"],
+    ["Default rate", percent(total.defaults, total.loans), "all loans: 11.61%"],
+    ["Money lent", shortNumber(total.money), "no currency in the source"],
+    ["Money in defaulted loans", shortNumber(total.badMoney), percent(total.badMoney, total.money) + " of the money"],
+    ["High-risk loans", percent(high.loans, total.loans), fullNumber(high.loans) + " loans with 3+ flags"],
+  ]);
+
+  // Draw the charts after the cards, because the cards change the space that is left
+  const box = byId("page-" + state.page);
+  box.querySelectorAll("[data-column]").forEach(plot => {
+    const column = plot.dataset.column;
+    (plot.dataset.flat === undefined ? columnChart : barChart)(plot, column, result.columns[column], total);
+  });
+  if (state.page === "overview") heatMap(byId("heat"), result.heat);
+  if (state.page === "flags") {
+    const tiers = TIERS.map(t => joinGroups(t.codes.map(c => flagGroups[c])));
+    const all = joinGroups(tiers);
+    makeTable(byId("tierTable"), ["Tier", "Loans", "Share of loans", "Defaults", "Share of defaults", "Default rate"],
+      TIERS.map((t, k) => [t.name, fullNumber(tiers[k].loans), percent(tiers[k].loans, all.loans), fullNumber(tiers[k].defaults), percent(tiers[k].defaults, all.defaults), percent(tiers[k].defaults, tiers[k].loans)])
+        .concat([["Total", fullNumber(all.loans), percent(all.loans, all.loans), fullNumber(all.defaults), percent(all.defaults, all.defaults), percent(all.defaults, all.loans)]]), -1);
+    pairChart(byId("tiers"), TIERS.map((t, k) => ({
+      name: t.name, title: t.name + " risk", blue: all.loans ? tiers[k].loans / all.loans * 100 : 0, orange: all.defaults ? tiers[k].defaults / all.defaults * 100 : 0,
+      dim: chosenFlags && chosenFlags.size && !t.codes.some(c => chosenFlags.has(c)),
+      lines: ["Share of loans: " + percent(tiers[k].loans, all.loans), "Share of defaults: " + percent(tiers[k].defaults, all.defaults)].concat(groupLines(tiers[k])),
+      click: () => toggleFilter("RiskFlags", t.codes),
+    })));
+    singleFlagChart(byId("single"), result.withFlag, result.withoutFlag);
+  }
+}
+
+function update() {
+  hideTip();
+  result = countLoans();
+
+  document.querySelectorAll(".chip[data-column]").forEach(chip => {
+    const chosen = state.filters[chip.dataset.column];
+    chip.setAttribute("aria-pressed", !!chosen && chosen.has(+chip.dataset.code));
+  });
+  document.querySelectorAll(".chip[data-measure]").forEach(chip => chip.setAttribute("aria-pressed", chip.dataset.measure === state.measure));
+  byId("measureBox").style.display = state.page === "policy" ? "none" : "";
+  byId("clear").disabled = !hasFilters();
+
+  // Show the active filters above the charts
+  const active = byId("active");
+  active.replaceChildren();
+  const hint = state.page === "policy" ? "Click a pair of bars to choose a limit." : "Click a bar to filter the other charts. Dashed line: default rate of this selection.";
+  if (!hasFilters()) active.append(hint);
+  for (const c of COLUMNS) {
+    const chosen = state.filters[c];
+    if (!chosen || !chosen.size) continue;
+    const button = document.createElement("button");
+    button.textContent = NAMES[c] + ": " + [...chosen].sort().map(code => labels[c][code]).join(", ") + "  ✕";
+    button.setAttribute("aria-label", "Remove filter " + NAMES[c]);
+    button.onclick = () => { state.filters[c] = new Set(); update(); };
+    active.append(button);
+  }
+
+  // Policy controls
+  const used = state.ruleFlags.filter(Boolean).length;
+  if (state.limit > used) state.limit = used;
+  byId("cutoffs").replaceChildren(...Array.from({ length: used + 1 }, (_, n) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = n + (n === 1 ? " flag" : " flags"); b.setAttribute("aria-pressed", n === state.limit);
+    b.onclick = () => { state.limit = n; update(); };
+    return b;
+  }));
+  render();
+}
+
+/* ==================== 10. Build the slicers and start ==================== */
+
+function makeSlicer(title, id) {
+  const field = document.createElement("fieldset"); field.className = "slicer"; if (id) field.id = id;
+  const legend = document.createElement("legend"); legend.textContent = title; field.append(legend);
+  const chips = document.createElement("div"); chips.className = "chips"; field.append(chips);
+  byId("slicers").append(field);
+  return chips;
+}
+const measureChips = makeSlicer("Show", "measureBox");
+for (const key in MEASURES) {
+  const b = document.createElement("button"); b.className = "chip"; b.dataset.measure = key; b.textContent = MEASURES[key].name;
+  b.onclick = () => { state.measure = key; update(); };
+  measureChips.append(b);
+}
+for (const column of SLICERS) {
+  const chips = makeSlicer(NAMES[column]);
+  labels[column].forEach((text, code) => {
+    const b = document.createElement("button"); b.className = "chip"; b.dataset.column = column; b.dataset.code = code; b.textContent = text;
+    b.onclick = () => toggleChip(column, code);
+    chips.append(b);
+  });
+}
+FLAGS.forEach((flag, k) => {
+  const label = document.createElement("label"); label.className = "check";
+  const input = document.createElement("input"); input.type = "checkbox"; input.checked = true;
+  input.onchange = () => {
+    state.ruleFlags[k] = input.checked;
+    if (!state.ruleFlags.some(Boolean)) { state.ruleFlags[k] = true; input.checked = true; }   // keep one flag
+    update();
+  };
+  label.append(input, flag.name); byId("flagChecks").append(label);
+});
+
+byId("clear").onclick = () => { state.filters = {}; update(); };
+byId("filterToggle").onclick = () => {
+  const open = byId("side").classList.toggle("open");
+  byId("filterToggle").textContent = open ? "Hide filters" : "Show filters";
+  byId("filterToggle").setAttribute("aria-expanded", open);
+};
+const tabs = [...document.querySelectorAll("nav button")];
+function openPage(page) {
+  state.page = page;
+  for (const t of tabs) {
+    t.setAttribute("aria-selected", t.dataset.page === page);
+    byId("page-" + t.dataset.page).hidden = t.dataset.page !== page;
+  }
+  update();
+}
+tabs.forEach(t => { t.onclick = () => openPage(t.dataset.page); });
+
+// Draw again when the window changes its size
+let timer;
+addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(render, 120); });
+loading.remove();
+update();
+</script>
+</body>
+</html>
